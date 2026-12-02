@@ -2,7 +2,8 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -24,9 +25,6 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Prepare web assets
         run: |
           mkdir -p www
@@ -42,17 +40,17 @@ jobs:
 
       - name: Force Landscape orientation
         run: |
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          with open(p, "r", encoding="utf-8") as f:
-              content = f.read()
-          content = content.replace(
-              "android:launchMode=\"singleTask\"",
-              "android:launchMode=\"singleTask\"\n            android:screenOrientation=\"landscape\""
-          )
-          with open(p, "w", encoding="utf-8") as f:
-              f.write(content)
-          '
+          python3 - << 'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              data = f.read()
+          target = 'android:launchMode="singleTask"'
+          replacement = 'android:launchMode="singleTask"\n            android:screenOrientation="landscape"'
+          if target in data and "screenOrientation" not in data:
+              data = data.replace(target, replacement, 1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(data)
+          EOF
 
       - name: Build Debug APK
         run: |
