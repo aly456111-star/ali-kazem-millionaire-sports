@@ -1,0 +1,8 @@
+{
+  "appId": "com.alikazem.sportsmillionaire",
+  "appName": "المليونير الرياضية - علي كاظم",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
