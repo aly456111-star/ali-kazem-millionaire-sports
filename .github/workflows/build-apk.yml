@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          if [ -d "images" ]; then cp -r images www/images; fi
+          if [ -d "sounds" ]; then cp -r sounds www/sounds; fi
+
+      - name: Install dependencies and add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Force Landscape orientation
+        run: |
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r", encoding="utf-8") as f:
+              content = f.read()
+          content = content.replace(
+              "android:launchMode=\"singleTask\"",
+              "android:launchMode=\"singleTask\"\n            android:screenOrientation=\"landscape\""
+          )
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(content)
+          '
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ali-kazem-millionaire-sports-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
