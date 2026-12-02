@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>المليونير الرياضية - علي كاظم</title>
   <style>
     * {
@@ -14,30 +14,20 @@
     }
 
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
-      background: #030716;
+      background: #040714;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       color: #ffffff;
     }
 
     #app-landscape {
       position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 100vw;
-      height: 100vh;
-      transform: translate(-50%, -50%);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-    }
-
-    @media (orientation: portrait) {
-      #app-landscape {
-        width: 100vh;
-        height: 100vw;
-        transform: translate(-50%, -50%) rotate(90deg);
-      }
     }
 
     .screen {
@@ -52,46 +42,30 @@
       display: flex;
     }
 
-    /* خلفية استوديو غنية بالإضاءة الزرقاء والبنفسجية */
+    /* خلفية استوديو مضيئة مشابهة للصورة الثالثة والرابعة */
     .studio-bg {
       background:
-        radial-gradient(ellipse at 50% 25%, rgba(56, 189, 248, 0.34), transparent 55%),
-        radial-gradient(circle at 18% 65%, rgba(139, 92, 246, 0.36), transparent 48%),
-        radial-gradient(circle at 82% 65%, rgba(37, 99, 235, 0.38), transparent 50%),
+        radial-gradient(ellipse at 50% 35%, rgba(59, 130, 246, 0.35), rgba(15, 23, 66, 0.72) 58%, rgba(4, 7, 20, 0.92) 100%),
+        radial-gradient(circle at 22% 28%, rgba(139, 92, 246, 0.42), transparent 45%),
+        radial-gradient(circle at 78% 30%, rgba(14, 165, 233, 0.36), transparent 48%),
         repeating-linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.025) 0px,
-          rgba(255, 255, 255, 0.025) 2px,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
           transparent 2px,
-          transparent 46px
+          transparent 38px
         ),
-        linear-gradient(180deg, #0b1c48 0%, #171546 52%, #050b1e 100%);
-    }
-
-    /* الشكل السداسي الكلاسيكي للزر والصندوق والخيارات */
-    .hex-frame {
-      position: relative;
-      background: linear-gradient(180deg, #07193f 0%, #030a1c 100%);
-      border: 2px solid #38bdf8;
-      clip-path: polygon(
-        26px 0%,
-        calc(100% - 26px) 0%,
-        100% 50%,
-        calc(100% - 26px) 100%,
-        26px 100%,
-        0% 50%
-      );
-      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25);
+        linear-gradient(180deg, #101d4a 0%, #1b174d 48%, #070d24 100%);
     }
 
     /* الشعار الدائري المنقط */
     .dotted-logo {
-      width: 118px;
-      height: 118px;
+      width: 116px;
+      height: 116px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #2563eb, #0a1b46 72%, #050c1f);
+      background: radial-gradient(circle at 35% 28%, #2563eb, #0b1c48 72%, #050b1c);
       border: 4px dotted #e0f2fe;
-      box-shadow: 0 0 28px rgba(37, 99, 235, 0.7), inset 0 0 18px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 26px rgba(37, 99, 235, 0.75), inset 0 0 16px rgba(0, 0, 0, 0.7);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -100,39 +74,40 @@
       padding: 6px;
     }
 
-    .dotted-logo.sm {
-      width: 78px;
-      height: 78px;
+    .dotted-logo.game-top-logo {
+      width: 96px;
+      height: 96px;
       border-width: 3px;
+      margin: 0 auto;
     }
 
     .logo-pill {
       background: #ffffff;
       color: #dc2626;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       padding: 1px 10px;
-      border-radius: 5px;
+      border-radius: 4px;
       line-height: 1.2;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
       margin-bottom: 3px;
     }
 
-    .dotted-logo.sm .logo-pill {
-      font-size: 11px;
-      padding: 1px 6px;
+    .dotted-logo.game-top-logo .logo-pill {
+      font-size: 12px;
+      padding: 1px 7px;
     }
 
     .logo-sub {
       color: #fde047;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 13px;
       text-shadow: 0 2px 5px #000;
       line-height: 1.15;
     }
 
-    .dotted-logo.sm .logo-sub {
-      font-size: 10px;
+    .dotted-logo.game-top-logo .logo-sub {
+      font-size: 11px;
     }
 
     /* ==================== الشاشة 1: الافتتاحية ==================== */
@@ -177,7 +152,7 @@
     #screen-home {
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 18px 14px;
+      padding: 10px 16px 10px;
     }
 
     .home-top {
@@ -187,70 +162,70 @@
     }
 
     .exit-btn {
-      background: rgba(10, 20, 48, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.5);
+      background: rgba(8, 16, 38, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       color: #f8fafc;
       font-size: 15px;
       font-weight: 800;
-      padding: 6px 18px;
-      border-radius: 6px;
+      padding: 6px 20px;
+      border-radius: 4px;
       cursor: pointer;
     }
 
     .earnings-box {
-      background: rgba(10, 20, 48, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.5);
+      background: rgba(8, 16, 38, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       color: #f8fafc;
       font-size: 15px;
       font-weight: 800;
       padding: 6px 16px;
-      border-radius: 6px;
+      border-radius: 4px;
     }
 
     .home-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .player-greeting {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     }
 
     .edit-name-btn {
       background: transparent;
       border: none;
-      color: #e2e8f0;
-      font-size: 16px;
+      color: #f8fafc;
+      font-size: 17px;
       cursor: pointer;
     }
 
     .start-hex-btn {
-      min-width: 310px;
-      padding: 13px 44px;
-      background: linear-gradient(180deg, #0b2254 0%, #040d24 100%);
+      min-width: 340px;
+      padding: 14px 52px;
+      background: linear-gradient(180deg, #07132b 0%, #020612 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
-        30px 0%,
-        calc(100% - 30px) 0%,
+        42px 0%,
+        calc(100% - 42px) 0%,
         100% 50%,
-        calc(100% - 30px) 100%,
-        30px 100%,
+        calc(100% - 42px) 100%,
+        42px 100%,
         0% 50%
       );
       color: #ffffff;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       cursor: pointer;
-      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
-      transition: transform 0.15s ease;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.7));
+      transition: transform 0.12s ease;
     }
 
     .start-hex-btn:active {
@@ -261,24 +236,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      background: rgba(5, 11, 28, 0.45);
-      padding: 8px 12px 4px;
-      border-radius: 12px;
+      gap: 6px;
+      background: rgba(6, 10, 24, 0.52);
+      padding: 6px 14px 4px;
+      border-radius: 10px;
     }
 
     .home-bottom-title {
       font-size: 14px;
       font-weight: 800;
       color: #f1f5f9;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
 
     .apps-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 22px;
       flex-wrap: wrap;
     }
 
@@ -287,25 +262,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       color: #f8fafc;
       font-size: 11px;
       font-weight: 800;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
     }
 
     .app-circle-icon {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: 2px solid #93c5fd;
       background: radial-gradient(circle at 30% 25%, #2563eb, #081534);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
     }
 
     .home-footer-note {
@@ -315,107 +290,91 @@
       font-size: 12px;
       font-weight: 700;
       color: #e2e8f0;
-      padding: 0 6px;
+      padding: 0 4px;
     }
 
-    /* ==================== الشاشة 3: شاشة اللعب ==================== */
+    /* ==================== الشاشة 3: شاشة اللعب (مطابقة لتوزيع الصورة الرابعة) ==================== */
     #screen-game {
       flex-direction: row;
     }
 
+    /* منطقة السؤال والخيارات والشعار على اليسار */
     .game-main {
       flex: 1;
       height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px 16px 10px;
-    }
-
-    .game-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .top-pill-btn {
-      background: rgba(10, 20, 48, 0.85);
-      border: 1.5px solid #38bdf8;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 8px;
-      cursor: pointer;
+      padding: 6px 14px 8px;
     }
 
     .q-hex-box {
-      width: 96%;
+      width: 97%;
       margin: 0 auto;
-      min-height: 84px;
-      background: linear-gradient(180deg, #081c46 0%, #030b1f 100%);
+      min-height: 82px;
+      background: linear-gradient(180deg, #071430 0%, #020612 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
-        26px 0%,
-        calc(100% - 26px) 0%,
+        42px 0%,
+        calc(100% - 42px) 0%,
         100% 50%,
-        calc(100% - 26px) 100%,
-        26px 100%,
+        calc(100% - 42px) 100%,
+        42px 100%,
         0% 50%
       );
-      padding: 8px 34px;
+      padding: 8px 46px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
     }
 
     .q-step-info {
       font-size: 11px;
       font-weight: 800;
       color: #7dd3fc;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .q-main-text {
-      font-size: clamp(15px, 2vw, 21px);
+      font-size: clamp(15px, 2.1vw, 22px);
       font-weight: 800;
       color: #ffffff;
-      line-height: 1.3;
+      line-height: 1.28;
     }
 
-    /* خيارات الإجابة السداسية: تظهر خياراً بعد خيار */
+    /* الخيارات الأربعة السداسية: تظهر واحداً تلو الآخر */
     .options-board {
-      width: 96%;
+      width: 97%;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px 14px;
+      gap: 8px 12px;
     }
 
     .opt-btn {
-      min-height: 48px;
-      background: linear-gradient(180deg, #0a204e 0%, #040d24 100%);
+      min-height: 46px;
+      background: linear-gradient(180deg, #071430 0%, #020612 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
-        22px 0%,
-        calc(100% - 22px) 0%,
+        34px 0%,
+        calc(100% - 34px) 0%,
         100% 50%,
-        calc(100% - 22px) 100%,
-        22px 100%,
+        calc(100% - 34px) 100%,
+        34px 100%,
         0% 50%
       );
       color: #ffffff;
-      font-size: clamp(13px, 1.6vw, 17px);
+      font-size: clamp(13px, 1.65vw, 17px);
       font-weight: 800;
-      padding: 6px 26px;
+      padding: 5px 36px;
       cursor: pointer;
       opacity: 0;
       transform: translateY(8px) scale(0.97);
       pointer-events: none;
-      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+      filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.35));
       transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease;
     }
 
@@ -438,24 +397,36 @@
       pointer-events: none !important;
     }
 
-    .game-footer {
+    .game-bottom-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 11px;
       color: #e2e8f0;
-      padding: 0 6px;
+      padding: 0 4px;
     }
 
-    /* العمود الأيمن لسلم الـ 32 مرحلة ووسائل المساعدة */
+    .mini-action-btn {
+      background: rgba(8, 16, 38, 0.8);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* العمود الجانبي على اليمين كما في الصورة الرابعة */
     .game-sidebar {
-      width: 30%;
-      min-width: 215px;
-      max-width: 320px;
+      width: 28%;
+      min-width: 205px;
+      max-width: 300px;
       height: 100%;
-      background: linear-gradient(180deg, rgba(8, 23, 59, 0.92) 0%, rgba(4, 10, 28, 0.96) 100%);
-      border-inline-start: 2px solid rgba(56, 189, 248, 0.4);
-      padding: 8px 10px;
+      background: linear-gradient(180deg, rgba(16, 32, 72, 0.82) 0%, rgba(7, 13, 32, 0.92) 100%);
+      border-inline-start: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
     }
@@ -464,19 +435,19 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .life-btn {
-      height: 40px;
+      height: 36px;
       border-radius: 999px;
-      border: 2px solid #93c5fd;
-      background: radial-gradient(circle at 50% 25%, #2563eb, #081534);
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
       color: #fff;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     }
 
     .life-btn:disabled {
@@ -485,16 +456,17 @@
     }
 
     .ad-skip-btn {
-      width: 100%;
-      height: 36px;
-      border-radius: 999px;
-      border: 2px solid #facc15;
-      background: linear-gradient(90deg, #78350f, #ca8a04, #78350f);
-      color: #fffbeb;
-      font-size: 12px;
+      width: 86px;
+      align-self: flex-end;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+      color: #f8fafc;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .ladder-box {
@@ -502,17 +474,17 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
     .step-row {
       display: flex;
       justify-content: space-between;
-      padding: 3px 9px;
-      border-radius: 4px;
+      padding: 2px 8px;
+      border-radius: 3px;
       font-size: 11px;
-      font-weight: 700;
-      color: #93c5fd;
+      font-weight: 800;
+      color: #f59e0b;
     }
 
     .step-row.safe {
@@ -597,19 +569,19 @@
     <section id="screen-home" class="screen studio-bg">
       <div class="home-top">
         <button id="btn-exit-home" class="exit-btn">خروج</button>
-        <div id="home-total-earnings" class="earnings-box">إجمالي الأرباح : 0 ريال</div>
+        <div id="home-total-earnings" class="earnings-box">اجمالي الارباح : 0 ريال</div>
       </div>
 
       <div class="home-center">
         <div class="player-greeting">
-          <span id="player-name-label">أهلاً وسهلاً Ali</span>
+          <span id="player-name-label">اهلا وسهلا Ali</span>
           <button id="btn-edit-name" class="edit-name-btn" title="تعديل الاسم">✏️</button>
         </div>
         <button id="btn-start-quiz" class="start-hex-btn">بدء المسابقة</button>
       </div>
 
       <div class="home-bottom">
-        <div class="home-bottom-title">حساباتنا وتطبيقاتنا الرياضية</div>
+        <div class="home-bottom-title">العابنا وبرامجنا الاخرى</div>
         <div class="apps-row">
           <a class="app-circle-link" href="https://alikazem2077-dev.github.io/ali-store/" target="_blank" rel="noopener">
             <div class="app-circle-icon">LIVE</div>
@@ -630,20 +602,16 @@
         </div>
         <div class="home-footer-note">
           <span>علي كاظم الرياضية</span>
-          <span>النسخة الرياضية — 32 مرحلة</span>
+          <span>تابعونا على صفحتنا على الفيس بوك</span>
         </div>
       </div>
     </section>
 
     <section id="screen-game" class="screen studio-bg">
       <div class="game-main">
-        <div class="game-top">
-          <button id="btn-back-home" class="top-pill-btn">الرئيسية</button>
-          <div class="dotted-logo sm">
-            <div class="logo-pill">المليونير</div>
-            <div class="logo-sub">الرياضية</div>
-          </div>
-          <button id="btn-withdraw-game" class="top-pill-btn">انسحاب</button>
+        <div class="dotted-logo game-top-logo">
+          <div class="logo-pill">المليونير</div>
+          <div class="logo-sub">الرياضية</div>
         </div>
 
         <div class="q-hex-box">
@@ -653,20 +621,23 @@
 
         <div id="options-board" class="options-board"></div>
 
-        <div class="game-footer">
+        <div class="game-bottom-bar">
+          <div>
+            <button id="btn-back-home" class="mini-action-btn">الرئيسية</button>
+            <button id="btn-withdraw-game" class="mini-action-btn">انسحاب</button>
+          </div>
           <span id="reveal-status">تظهر الخيارات واحداً تلو الآخر...</span>
-          <span>علي كاظم الرياضية</span>
         </div>
       </div>
 
       <aside class="game-sidebar">
         <div class="lifelines-grid">
-          <button id="life-audience" class="life-btn">👥 الجمهور</button>
-          <button id="life-phone" class="life-btn">📞 اتصال</button>
           <button id="life-5050" class="life-btn">50:50</button>
+          <button id="life-phone" class="life-btn">📞</button>
+          <button id="life-audience" class="life-btn">👥</button>
         </div>
 
-        <button id="btn-ad-skip" class="ad-skip-btn">تخطي السؤال ◀ إعلان</button>
+        <button id="btn-ad-skip" class="ad-skip-btn">1:4 🎬</button>
 
         <div id="ladder-box" class="ladder-box"></div>
       </aside>
@@ -699,8 +670,8 @@
       { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], ans: 0 },
       { level: 1, q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
       { level: 1, q: "ما لون البطاقة التي تعني الطرد المباشر في كرة القدم؟", opts: ["الحمراء", "الصفراء", "الخضراء", "الزرقاء"], ans: 0 },
-      { level: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
       { level: 2, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
+      { level: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
       { level: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5 مرات", "4 مرات", "3 مرات", "6 مرات"], ans: 0 },
       { level: 3, q: "من هو هداف كأس العالم التاريخي عبر جميع النسخ؟", opts: ["ميروسلاف كلوزه", "رونالدو نازاريو", "بيليه", "غاري لينيكر"], ans: 0 },
       { level: 3, q: "في أي عام تأسس نادي ريال مدريد رسمياً؟", opts: ["1902", "1899", "1905", "1910"], ans: 0 },
@@ -796,7 +767,7 @@
         if (idx === qIndex) row.classList.add("current");
         else if (idx < qIndex) row.classList.add("done");
 
-        row.innerHTML = `<span>${step}</span><span>${PRIZES_32[idx].toLocaleString()}</span>`;
+        row.innerHTML = `<span>${PRIZES_32[idx].toLocaleString()}</span><span>${step}</span>`;
         box.appendChild(row);
       }
       const cur = box.querySelector(".step-row.current");
@@ -855,7 +826,7 @@
       if (chosen === curQ.ans) {
         btn.classList.add("correct");
         totalEarnings += PRIZES_32[qIndex];
-        document.getElementById("home-total-earnings").textContent = `إجمالي الأرباح : ${totalEarnings.toLocaleString()} ريال`;
+        document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${totalEarnings.toLocaleString()} ريال`;
 
         setTimeout(() => {
           if (qIndex + 1 >= 32) {
@@ -901,7 +872,7 @@
       const newName = prompt("اكتب اسمك:", playerName);
       if (newName && newName.trim()) {
         playerName = newName.trim();
-        document.getElementById("player-name-label").textContent = `أهلاً وسهلاً ${playerName}`;
+        document.getElementById("player-name-label").textContent = `اهلا وسهلا ${playerName}`;
       }
     });
 
