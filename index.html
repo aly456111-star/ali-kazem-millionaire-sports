@@ -17,12 +17,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020510;
+      background: #030716;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       color: #ffffff;
     }
 
-    /* فرض العرض الأفقي الدائم */
     #app-landscape {
       position: fixed;
       top: 50%;
@@ -53,21 +52,46 @@
       display: flex;
     }
 
-    /* خلفية الاستوديو للشاشة الثانية والثالثة */
+    /* خلفية استوديو غنية بالإضاءة الزرقاء والبنفسجية */
     .studio-bg {
       background:
-        radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.35), rgba(4, 10, 28, 0.88) 70%),
-        linear-gradient(180deg, #071436 0%, #030714 100%);
+        radial-gradient(ellipse at 50% 25%, rgba(56, 189, 248, 0.34), transparent 55%),
+        radial-gradient(circle at 18% 65%, rgba(139, 92, 246, 0.36), transparent 48%),
+        radial-gradient(circle at 82% 65%, rgba(37, 99, 235, 0.38), transparent 50%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 2px,
+          transparent 2px,
+          transparent 46px
+        ),
+        linear-gradient(180deg, #0b1c48 0%, #171546 52%, #050b1e 100%);
+    }
+
+    /* الشكل السداسي الكلاسيكي للزر والصندوق والخيارات */
+    .hex-frame {
+      position: relative;
+      background: linear-gradient(180deg, #07193f 0%, #030a1c 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        26px 0%,
+        calc(100% - 26px) 0%,
+        100% 50%,
+        calc(100% - 26px) 100%,
+        26px 100%,
+        0% 50%
+      );
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25);
     }
 
     /* الشعار الدائري المنقط */
     .dotted-logo {
-      width: 120px;
-      height: 120px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #2563eb, #0a1b46 72%, #050c1f);
-      border: 4px dotted #dbeafe;
-      box-shadow: 0 0 28px rgba(37, 99, 235, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.6);
+      border: 4px dotted #e0f2fe;
+      box-shadow: 0 0 28px rgba(37, 99, 235, 0.7), inset 0 0 18px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -77,8 +101,8 @@
     }
 
     .dotted-logo.sm {
-      width: 76px;
-      height: 76px;
+      width: 78px;
+      height: 78px;
       border-width: 3px;
     }
 
@@ -86,7 +110,7 @@
       background: #ffffff;
       color: #dc2626;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       padding: 1px 10px;
       border-radius: 5px;
       line-height: 1.2;
@@ -102,7 +126,7 @@
     .logo-sub {
       color: #fde047;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       text-shadow: 0 2px 5px #000;
       line-height: 1.15;
     }
@@ -113,7 +137,9 @@
 
     /* ==================== الشاشة 1: الافتتاحية ==================== */
     #screen-splash {
-      background: radial-gradient(circle at 50% 45%, #091a42 0%, #020510 80%);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
+        linear-gradient(180deg, #061230 0%, #020510 100%);
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
@@ -126,7 +152,6 @@
       font-weight: 700;
       color: #f8fafc;
       text-shadow: 0 2px 10px rgba(59, 130, 246, 0.45);
-      margin-top: 4px;
     }
 
     .splash-center {
@@ -146,7 +171,6 @@
       font-size: clamp(14px, 1.9vw, 20px);
       font-weight: 800;
       color: #cbd5e1;
-      margin-bottom: 4px;
     }
 
     /* ==================== الشاشة 2: الرئيسية ==================== */
@@ -163,9 +187,9 @@
     }
 
     .exit-btn {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      color: #f1f5f9;
+      background: rgba(10, 20, 48, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: #f8fafc;
       font-size: 15px;
       font-weight: 800;
       padding: 6px 18px;
@@ -174,8 +198,8 @@
     }
 
     .earnings-box {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(10, 20, 48, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.5);
       color: #f8fafc;
       font-size: 15px;
       font-weight: 800;
@@ -194,9 +218,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
-      color: #f8fafc;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
     }
 
     .edit-name-btn {
@@ -208,21 +233,28 @@
     }
 
     .start-hex-btn {
-      min-width: 280px;
-      padding: 12px 38px;
-      background: linear-gradient(180deg, #0b1936 0%, #040b1c 100%);
-      border: 2.5px solid #38bdf8;
-      border-radius: 999px;
+      min-width: 310px;
+      padding: 13px 44px;
+      background: linear-gradient(180deg, #0b2254 0%, #040d24 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        30px 0%,
+        calc(100% - 30px) 0%,
+        100% 50%,
+        calc(100% - 30px) 100%,
+        30px 100%,
+        0% 50%
+      );
       color: #ffffff;
       font-size: 22px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
       transition: transform 0.15s ease;
     }
 
-    .start-hex-btn:hover {
-      transform: scale(1.03);
+    .start-hex-btn:active {
+      transform: scale(0.98);
     }
 
     .home-bottom {
@@ -230,19 +262,23 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
+      background: rgba(5, 11, 28, 0.45);
+      padding: 8px 12px 4px;
+      border-radius: 12px;
     }
 
     .home-bottom-title {
       font-size: 14px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #f1f5f9;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
     }
 
     .apps-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 20px;
       flex-wrap: wrap;
     }
 
@@ -255,6 +291,7 @@
       color: #f8fafc;
       font-size: 11px;
       font-weight: 800;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
     }
 
     .app-circle-icon {
@@ -262,13 +299,13 @@
       height: 56px;
       border-radius: 50%;
       border: 2px solid #93c5fd;
-      background: radial-gradient(circle at 30% 25%, #1d4ed8, #081534);
+      background: radial-gradient(circle at 30% 25%, #2563eb, #081534);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
     }
 
     .home-footer-note {
@@ -277,7 +314,7 @@
       justify-content: space-between;
       font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #e2e8f0;
       padding: 0 6px;
     }
 
@@ -302,30 +339,37 @@
     }
 
     .top-pill-btn {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(10, 20, 48, 0.85);
       border: 1.5px solid #38bdf8;
       color: #f8fafc;
       font-size: 12px;
       font-weight: 800;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 8px;
       cursor: pointer;
     }
 
     .q-hex-box {
-      width: 95%;
+      width: 96%;
       margin: 0 auto;
-      min-height: 82px;
-      background: linear-gradient(180deg, #07193d 0%, #030b1f 100%);
+      min-height: 84px;
+      background: linear-gradient(180deg, #081c46 0%, #030b1f 100%);
       border: 2px solid #38bdf8;
-      border-radius: 14px;
-      padding: 8px 18px;
+      clip-path: polygon(
+        26px 0%,
+        calc(100% - 26px) 0%,
+        100% 50%,
+        calc(100% - 26px) 100%,
+        26px 100%,
+        0% 50%
+      );
+      padding: 8px 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
     }
 
     .q-step-info {
@@ -342,9 +386,9 @@
       line-height: 1.3;
     }
 
-    /* خيارات الإجابة: تظهر خياراً تلو الآخر */
+    /* خيارات الإجابة السداسية: تظهر خياراً بعد خيار */
     .options-board {
-      width: 95%;
+      width: 96%;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -352,19 +396,27 @@
     }
 
     .opt-btn {
-      min-height: 46px;
-      background: linear-gradient(180deg, #091d47 0%, #040d22 100%);
-      border: 2px solid #2563eb;
-      border-radius: 999px;
+      min-height: 48px;
+      background: linear-gradient(180deg, #0a204e 0%, #040d24 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        22px 0%,
+        calc(100% - 22px) 0%,
+        100% 50%,
+        calc(100% - 22px) 100%,
+        22px 100%,
+        0% 50%
+      );
       color: #ffffff;
       font-size: clamp(13px, 1.6vw, 17px);
       font-weight: 800;
-      padding: 6px 16px;
+      padding: 6px 26px;
       cursor: pointer;
       opacity: 0;
       transform: translateY(8px) scale(0.97);
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.15s ease, background 0.15s ease;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease;
     }
 
     .opt-btn.revealed {
@@ -375,12 +427,10 @@
 
     .opt-btn.correct {
       background: linear-gradient(180deg, #15803d, #14532d);
-      border-color: #4ade80;
     }
 
     .opt-btn.wrong {
       background: linear-gradient(180deg, #b91c1c, #7f1d1d);
-      border-color: #f87171;
     }
 
     .opt-btn.hidden-5050 {
@@ -393,18 +443,18 @@
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       padding: 0 6px;
     }
 
-    /* العمود الأيمن/الجانبي لسلم الـ 32 مرحلة ووسائل المساعدة */
+    /* العمود الأيمن لسلم الـ 32 مرحلة ووسائل المساعدة */
     .game-sidebar {
       width: 30%;
       min-width: 215px;
       max-width: 320px;
       height: 100%;
-      background: linear-gradient(180deg, #07173b 0%, #030a1c 100%);
-      border-inline-start: 2px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, rgba(8, 23, 59, 0.92) 0%, rgba(4, 10, 28, 0.96) 100%);
+      border-inline-start: 2px solid rgba(56, 189, 248, 0.4);
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
@@ -418,14 +468,15 @@
     }
 
     .life-btn {
-      height: 38px;
+      height: 40px;
       border-radius: 999px;
-      border: 2px solid #60a5fa;
-      background: radial-gradient(circle at 50% 25%, #1d4ed8, #081534);
+      border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 50% 25%, #2563eb, #081534);
       color: #fff;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
 
     .life-btn:disabled {
@@ -435,7 +486,7 @@
 
     .ad-skip-btn {
       width: 100%;
-      height: 34px;
+      height: 36px;
       border-radius: 999px;
       border: 2px solid #facc15;
       background: linear-gradient(90deg, #78350f, #ca8a04, #78350f);
@@ -478,7 +529,6 @@
       color: #4ade80;
     }
 
-    /* نافذة حوار بسيطة */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
@@ -530,7 +580,6 @@
 </head>
 <body>
   <div id="app-landscape">
-    <!-- الشاشة 1: الافتتاحية -->
     <section id="screen-splash" class="screen active">
       <div class="quran-verse">ولئن شكرتم لأزيدنكم</div>
 
@@ -545,7 +594,6 @@
       <div class="splash-rate">إذا أعجبتك اللعبة لا تنسى تقييمنا على المتجر — اضغط للمتابعة</div>
     </section>
 
-    <!-- الشاشة 2: الرئيسية -->
     <section id="screen-home" class="screen studio-bg">
       <div class="home-top">
         <button id="btn-exit-home" class="exit-btn">خروج</button>
@@ -587,7 +635,6 @@
       </div>
     </section>
 
-    <!-- الشاشة 3: شاشة اللعب -->
     <section id="screen-game" class="screen studio-bg">
       <div class="game-main">
         <div class="game-top">
@@ -626,7 +673,6 @@
     </section>
   </div>
 
-  <!-- نافذة منبثقة -->
   <div id="dialog-backdrop" class="dialog-backdrop">
     <div class="dialog-box">
       <div id="dialog-title" class="dialog-title">تنبيه</div>
@@ -663,13 +709,13 @@
 
     function build100PlusBank() {
       const bank = [...BASE_SPORTS_QUESTIONS];
-      let n = 1;
+      let n = 0;
       while (bank.length < 105) {
         const src = BASE_SPORTS_QUESTIONS[n % BASE_SPORTS_QUESTIONS.length];
-        const level = n <= 35 ? 1 : (n <= 70 ? 2 : 3);
+        const level = bank.length <= 35 ? 1 : (bank.length <= 70 ? 2 : 3);
         bank.push({
           level,
-          q: `${src.q} (${n})`,
+          q: src.q,
           opts: [...src.opts],
           ans: src.ans
         });
@@ -757,7 +803,6 @@
       if (cur) cur.scrollIntoView({ block: "center", behavior: "smooth" });
     }
 
-    // إظهار الخيارات الأربعة خياراً بعد خيار (وليس دفعة واحدة)
     function renderCurrentQuestion() {
       clearRevealTimers();
       answerLocked = false;
@@ -773,7 +818,6 @@
       const board = document.getElementById("options-board");
       board.innerHTML = "";
 
-      // ترتيب 1 و 2 بالأعلى ثم 3 و 4 بالأسفل
       const visualOrder = [1, 0, 3, 2];
       const buttons = visualOrder.map(optIdx => {
         const btn = document.createElement("button");
@@ -845,7 +889,6 @@
       renderCurrentQuestion();
     }
 
-    // أحداث التنقل والأزرار
     document.getElementById("screen-splash").addEventListener("click", () => {
       showScreen("screen-home");
     });
