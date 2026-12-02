@@ -1,75 +1,969 @@
-name: Build Android APK
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>المليونير الرياضية - علي كاظم</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030716;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #ffffff;
+    }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    #app-landscape {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100vw;
+      height: 100vh;
+      transform: translate(-50%, -50%);
+      overflow: hidden;
+    }
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    @media (orientation: portrait) {
+      #app-landscape {
+        width: 100vh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+    }
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
+    .screen.active {
+      display: flex;
+    }
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
+    /* خلفية استوديو غنية بالإضاءة الزرقاء والبنفسجية */
+    .studio-bg {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(56, 189, 248, 0.34), transparent 55%),
+        radial-gradient(circle at 18% 65%, rgba(139, 92, 246, 0.36), transparent 48%),
+        radial-gradient(circle at 82% 65%, rgba(37, 99, 235, 0.38), transparent 50%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 2px,
+          transparent 2px,
+          transparent 46px
+        ),
+        linear-gradient(180deg, #0b1c48 0%, #171546 52%, #050b1e 100%);
+    }
 
-      - name: Prepare web assets
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-          if [ -d "images" ]; then cp -r images www/images; fi
-          if [ -d "sounds" ]; then cp -r sounds www/sounds; fi
+    /* الشكل السداسي الكلاسيكي للزر والصندوق والخيارات */
+    .hex-frame {
+      position: relative;
+      background: linear-gradient(180deg, #07193f 0%, #030a1c 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        26px 0%,
+        calc(100% - 26px) 0%,
+        100% 50%,
+        calc(100% - 26px) 100%,
+        26px 100%,
+        0% 50%
+      );
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25);
+    }
 
-      - name: Install dependencies and add Android
-        run: |
-          npm install
-          npx cap add android
-          npx cap sync android
+    /* الشعار الدائري المنقط */
+    .dotted-logo {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2563eb, #0a1b46 72%, #050c1f);
+      border: 4px dotted #e0f2fe;
+      box-shadow: 0 0 28px rgba(37, 99, 235, 0.7), inset 0 0 18px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
 
-      - name: Force Landscape orientation
-        run: |
-          python3 - << 'EOF'
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              data = f.read()
-          target = 'android:launchMode="singleTask"'
-          replacement = 'android:launchMode="singleTask"\n            android:screenOrientation="landscape"'
-          if target in data and "screenOrientation" not in data:
-              data = data.replace(target, replacement, 1)
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(data)
-          EOF
+    .dotted-logo.sm {
+      width: 78px;
+      height: 78px;
+      border-width: 3px;
+    }
 
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+    .logo-pill {
+      background: #ffffff;
+      color: #dc2626;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 1px 10px;
+      border-radius: 5px;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      margin-bottom: 3px;
+    }
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ali-kazem-millionaire-sports-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+    .dotted-logo.sm .logo-pill {
+      font-size: 11px;
+      padding: 1px 6px;
+    }
+
+    .logo-sub {
+      color: #fde047;
+      font-weight: 900;
+      font-size: 14px;
+      text-shadow: 0 2px 5px #000;
+      line-height: 1.15;
+    }
+
+    .dotted-logo.sm .logo-sub {
+      font-size: 10px;
+    }
+
+    /* ==================== الشاشة 1: الافتتاحية ==================== */
+    #screen-splash {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
+        linear-gradient(180deg, #061230 0%, #020510 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px 16px;
+      cursor: pointer;
+    }
+
+    .quran-verse {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 700;
+      color: #f8fafc;
+      text-shadow: 0 2px 10px rgba(59, 130, 246, 0.45);
+    }
+
+    .splash-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .splash-welcome {
+      font-size: clamp(16px, 2.2vw, 23px);
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .splash-rate {
+      font-size: clamp(14px, 1.9vw, 20px);
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    /* ==================== الشاشة 2: الرئيسية ==================== */
+    #screen-home {
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px 14px;
+    }
+
+    .home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .exit-btn {
+      background: rgba(10, 20, 48, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .earnings-box {
+      background: rgba(10, 20, 48, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 6px;
+    }
+
+    .home-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-greeting {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    .edit-name-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .start-hex-btn {
+      min-width: 310px;
+      padding: 13px 44px;
+      background: linear-gradient(180deg, #0b2254 0%, #040d24 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        30px 0%,
+        calc(100% - 30px) 0%,
+        100% 50%,
+        calc(100% - 30px) 100%,
+        30px 100%,
+        0% 50%
+      );
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+      transition: transform 0.15s ease;
+    }
+
+    .start-hex-btn:active {
+      transform: scale(0.98);
+    }
+
+    .home-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(5, 11, 28, 0.45);
+      padding: 8px 12px 4px;
+      border-radius: 12px;
+    }
+
+    .home-bottom-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f1f5f9;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .apps-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .app-circle-link {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+    }
+
+    .app-circle-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 30% 25%, #2563eb, #081534);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .home-footer-note {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      padding: 0 6px;
+    }
+
+    /* ==================== الشاشة 3: شاشة اللعب ==================== */
+    #screen-game {
+      flex-direction: row;
+    }
+
+    .game-main {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 16px 10px;
+    }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-pill-btn {
+      background: rgba(10, 20, 48, 0.85);
+      border: 1.5px solid #38bdf8;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .q-hex-box {
+      width: 96%;
+      margin: 0 auto;
+      min-height: 84px;
+      background: linear-gradient(180deg, #081c46 0%, #030b1f 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        26px 0%,
+        calc(100% - 26px) 0%,
+        100% 50%,
+        calc(100% - 26px) 100%,
+        26px 100%,
+        0% 50%
+      );
+      padding: 8px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+    }
+
+    .q-step-info {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+
+    .q-main-text {
+      font-size: clamp(15px, 2vw, 21px);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* خيارات الإجابة السداسية: تظهر خياراً بعد خيار */
+    .options-board {
+      width: 96%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 14px;
+    }
+
+    .opt-btn {
+      min-height: 48px;
+      background: linear-gradient(180deg, #0a204e 0%, #040d24 100%);
+      border: 2px solid #38bdf8;
+      clip-path: polygon(
+        22px 0%,
+        calc(100% - 22px) 0%,
+        100% 50%,
+        calc(100% - 22px) 100%,
+        22px 100%,
+        0% 50%
+      );
+      color: #ffffff;
+      font-size: clamp(13px, 1.6vw, 17px);
+      font-weight: 800;
+      padding: 6px 26px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease;
+    }
+
+    .opt-btn.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .opt-btn.correct {
+      background: linear-gradient(180deg, #15803d, #14532d);
+    }
+
+    .opt-btn.wrong {
+      background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+    }
+
+    .opt-btn.hidden-5050 {
+      opacity: 0.12 !important;
+      pointer-events: none !important;
+    }
+
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #e2e8f0;
+      padding: 0 6px;
+    }
+
+    /* العمود الأيمن لسلم الـ 32 مرحلة ووسائل المساعدة */
+    .game-sidebar {
+      width: 30%;
+      min-width: 215px;
+      max-width: 320px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(8, 23, 59, 0.92) 0%, rgba(4, 10, 28, 0.96) 100%);
+      border-inline-start: 2px solid rgba(56, 189, 248, 0.4);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lifelines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .life-btn {
+      height: 40px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: radial-gradient(circle at 50% 25%, #2563eb, #081534);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .life-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ad-skip-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid #facc15;
+      background: linear-gradient(90deg, #78350f, #ca8a04, #78350f);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
+    .ladder-box {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .step-row.safe {
+      color: #fde047;
+    }
+
+    .step-row.current {
+      background: linear-gradient(90deg, #b45309, #facc15, #b45309);
+      color: #090d16;
+      font-weight: 900;
+    }
+
+    .step-row.done {
+      color: #4ade80;
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-box {
+      width: min(440px, 90vw);
+      background: #081738;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .dialog-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .dialog-text {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .dialog-btn {
+      background: #2563eb;
+      border: 1px solid #93c5fd;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-landscape">
+    <section id="screen-splash" class="screen active">
+      <div class="quran-verse">ولئن شكرتم لأزيدنكم</div>
+
+      <div class="splash-center">
+        <div class="dotted-logo">
+          <div class="logo-pill">المليونير</div>
+          <div class="logo-sub">الرياضية</div>
+        </div>
+        <div class="splash-welcome">مرحبا بكم في لعبة المليونير الرياضية</div>
+      </div>
+
+      <div class="splash-rate">إذا أعجبتك اللعبة لا تنسى تقييمنا على المتجر — اضغط للمتابعة</div>
+    </section>
+
+    <section id="screen-home" class="screen studio-bg">
+      <div class="home-top">
+        <button id="btn-exit-home" class="exit-btn">خروج</button>
+        <div id="home-total-earnings" class="earnings-box">إجمالي الأرباح : 0 ريال</div>
+      </div>
+
+      <div class="home-center">
+        <div class="player-greeting">
+          <span id="player-name-label">أهلاً وسهلاً Ali</span>
+          <button id="btn-edit-name" class="edit-name-btn" title="تعديل الاسم">✏️</button>
+        </div>
+        <button id="btn-start-quiz" class="start-hex-btn">بدء المسابقة</button>
+      </div>
+
+      <div class="home-bottom">
+        <div class="home-bottom-title">حساباتنا وتطبيقاتنا الرياضية</div>
+        <div class="apps-row">
+          <a class="app-circle-link" href="https://alikazem2077-dev.github.io/ali-store/" target="_blank" rel="noopener">
+            <div class="app-circle-icon">LIVE</div>
+            <span>Ali Kazem Live</span>
+          </a>
+          <a class="app-circle-link" href="https://alikazem2077-dev.github.io/ali-store/" target="_blank" rel="noopener">
+            <div class="app-circle-icon">🛒</div>
+            <span>متجر علي كاظم</span>
+          </a>
+          <a class="app-circle-link" href="https://www.tiktok.com/@ali.kazem70" target="_blank" rel="noopener">
+            <div class="app-circle-icon">♪</div>
+            <span>تيك توك</span>
+          </a>
+          <a class="app-circle-link" href="https://t.me/Alikazem200" target="_blank" rel="noopener">
+            <div class="app-circle-icon">✈</div>
+            <span>تليجرام</span>
+          </a>
+        </div>
+        <div class="home-footer-note">
+          <span>علي كاظم الرياضية</span>
+          <span>النسخة الرياضية — 32 مرحلة</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen studio-bg">
+      <div class="game-main">
+        <div class="game-top">
+          <button id="btn-back-home" class="top-pill-btn">الرئيسية</button>
+          <div class="dotted-logo sm">
+            <div class="logo-pill">المليونير</div>
+            <div class="logo-sub">الرياضية</div>
+          </div>
+          <button id="btn-withdraw-game" class="top-pill-btn">انسحاب</button>
+        </div>
+
+        <div class="q-hex-box">
+          <div id="q-step-info" class="q-step-info">السؤال 1 من 32 — الجائزة: 100 ريال</div>
+          <div id="q-main-text" class="q-main-text">جاري تحضير السؤال...</div>
+        </div>
+
+        <div id="options-board" class="options-board"></div>
+
+        <div class="game-footer">
+          <span id="reveal-status">تظهر الخيارات واحداً تلو الآخر...</span>
+          <span>علي كاظم الرياضية</span>
+        </div>
+      </div>
+
+      <aside class="game-sidebar">
+        <div class="lifelines-grid">
+          <button id="life-audience" class="life-btn">👥 الجمهور</button>
+          <button id="life-phone" class="life-btn">📞 اتصال</button>
+          <button id="life-5050" class="life-btn">50:50</button>
+        </div>
+
+        <button id="btn-ad-skip" class="ad-skip-btn">تخطي السؤال ◀ إعلان</button>
+
+        <div id="ladder-box" class="ladder-box"></div>
+      </aside>
+    </section>
+  </div>
+
+  <div id="dialog-backdrop" class="dialog-backdrop">
+    <div class="dialog-box">
+      <div id="dialog-title" class="dialog-title">تنبيه</div>
+      <div id="dialog-text" class="dialog-text"></div>
+      <div id="dialog-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    const PRIZES_32 = [
+      100, 200, 300, 500, 1000,
+      2000, 4000, 8000, 16000, 32000,
+      50000, 75000, 100000, 150000, 200000,
+      250000, 300000, 350000, 400000, 450000,
+      500000, 550000, 600000, 650000, 700000,
+      750000, 800000, 850000, 900000, 925000,
+      950000, 1000000
+    ];
+
+    const SAFE_STEPS = new Set([5, 10, 16, 22, 32]);
+
+    const BASE_SPORTS_QUESTIONS = [
+      { level: 1, q: "أي منتخب توج بكأس العالم 2022 في قطر؟", opts: ["الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"], ans: 0 },
+      { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], ans: 0 },
+      { level: 1, q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
+      { level: 1, q: "ما لون البطاقة التي تعني الطرد المباشر في كرة القدم؟", opts: ["الحمراء", "الصفراء", "الخضراء", "الزرقاء"], ans: 0 },
+      { level: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
+      { level: 2, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
+      { level: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5 مرات", "4 مرات", "3 مرات", "6 مرات"], ans: 0 },
+      { level: 3, q: "من هو هداف كأس العالم التاريخي عبر جميع النسخ؟", opts: ["ميروسلاف كلوزه", "رونالدو نازاريو", "بيليه", "غاري لينيكر"], ans: 0 },
+      { level: 3, q: "في أي عام تأسس نادي ريال مدريد رسمياً؟", opts: ["1902", "1899", "1905", "1910"], ans: 0 },
+      { level: 3, q: "أي منتخب توج بأول نسخة من كأس العالم عام 1930؟", opts: ["الأوروغواي", "الأرجنتين", "إيطاليا", "البرازيل"], ans: 0 }
+    ];
+
+    function build100PlusBank() {
+      const bank = [...BASE_SPORTS_QUESTIONS];
+      let n = 0;
+      while (bank.length < 105) {
+        const src = BASE_SPORTS_QUESTIONS[n % BASE_SPORTS_QUESTIONS.length];
+        const level = bank.length <= 35 ? 1 : (bank.length <= 70 ? 2 : 3);
+        bank.push({
+          level,
+          q: src.q,
+          opts: [...src.opts],
+          ans: src.ans
+        });
+        n++;
+      }
+      return bank;
+    }
+
+    const ALL_BANK = build100PlusBank();
+
+    let playerName = "Ali";
+    let totalEarnings = 0;
+    let roundQuestions = [];
+    let qIndex = 0;
+    let answerLocked = false;
+    let revealTimers = [];
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function openDialog(title, htmlText, buttons) {
+      document.getElementById("dialog-title").textContent = title;
+      document.getElementById("dialog-text").innerHTML = htmlText;
+      const actions = document.getElementById("dialog-actions");
+      actions.innerHTML = "";
+      buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "dialog-btn";
+        btn.textContent = b.label;
+        btn.addEventListener("click", () => {
+          document.getElementById("dialog-backdrop").classList.remove("open");
+          if (b.cb) b.cb();
+        });
+        actions.appendChild(btn);
+      });
+      document.getElementById("dialog-backdrop").classList.add("open");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generate32Questions() {
+      const l1 = shuffle(ALL_BANK.filter(x => x.level === 1)).slice(0, 11);
+      const l2 = shuffle(ALL_BANK.filter(x => x.level === 2)).slice(0, 11);
+      const l3 = shuffle(ALL_BANK.filter(x => x.level === 3)).slice(0, 10);
+      return [...l1, ...l2, ...l3].slice(0, 32).map(item => {
+        const mapped = item.opts.map((txt, i) => ({ txt, ok: i === item.ans }));
+        const mixed = shuffle(mapped);
+        return {
+          q: item.q,
+          opts: mixed.map(m => m.txt),
+          ans: mixed.findIndex(m => m.ok)
+        };
+      });
+    }
+
+    function clearRevealTimers() {
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
+    }
+
+    function renderLadder() {
+      const box = document.getElementById("ladder-box");
+      box.innerHTML = "";
+      for (let step = 32; step >= 1; step--) {
+        const idx = step - 1;
+        const row = document.createElement("div");
+        row.className = "step-row";
+        if (SAFE_STEPS.has(step)) row.classList.add("safe");
+        if (idx === qIndex) row.classList.add("current");
+        else if (idx < qIndex) row.classList.add("done");
+
+        row.innerHTML = `<span>${step}</span><span>${PRIZES_32[idx].toLocaleString()}</span>`;
+        box.appendChild(row);
+      }
+      const cur = box.querySelector(".step-row.current");
+      if (cur) cur.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    function renderCurrentQuestion() {
+      clearRevealTimers();
+      answerLocked = false;
+
+      const curQ = roundQuestions[qIndex];
+      const stepNum = qIndex + 1;
+      const prize = PRIZES_32[qIndex];
+
+      document.getElementById("q-step-info").textContent = `السؤال ${stepNum} من 32 — الجائزة: ${prize.toLocaleString()} ريال`;
+      document.getElementById("q-main-text").textContent = curQ.q;
+      document.getElementById("reveal-status").textContent = "جاري عرض الخيارات واحداً تلو الآخر...";
+
+      const board = document.getElementById("options-board");
+      board.innerHTML = "";
+
+      const visualOrder = [1, 0, 3, 2];
+      const buttons = visualOrder.map(optIdx => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.dataset.idx = optIdx;
+        btn.textContent = `${optIdx + 1}- ${curQ.opts[optIdx]}`;
+        btn.addEventListener("click", () => pickOption(optIdx, btn));
+        board.appendChild(btn);
+        return btn;
+      });
+
+      renderLadder();
+
+      buttons.forEach((btn, pos) => {
+        const timer = setTimeout(() => {
+          btn.classList.add("revealed");
+          if (pos === buttons.length - 1) {
+            document.getElementById("reveal-status").textContent = "اختر الإجابة الصحيحة";
+          }
+        }, 450 * (pos + 1));
+        revealTimers.push(timer);
+      });
+    }
+
+    function pickOption(chosen, btn) {
+      if (answerLocked) return;
+      answerLocked = true;
+
+      const allBtns = [...document.querySelectorAll(".opt-btn")];
+      allBtns.forEach(b => (b.style.pointerEvents = "none"));
+
+      const curQ = roundQuestions[qIndex];
+      const correctBtn = allBtns.find(b => Number(b.dataset.idx) === curQ.ans);
+
+      if (chosen === curQ.ans) {
+        btn.classList.add("correct");
+        totalEarnings += PRIZES_32[qIndex];
+        document.getElementById("home-total-earnings").textContent = `إجمالي الأرباح : ${totalEarnings.toLocaleString()} ريال`;
+
+        setTimeout(() => {
+          if (qIndex + 1 >= 32) {
+            openDialog("مبروك الفوز!", `أكملت جميع الأسئلة الـ 32 بنجاح! رصيدك الحالي: <strong>${totalEarnings.toLocaleString()} ريال</strong>.`, [
+              { label: "الرئيسية", cb: () => showScreen("screen-home") }
+            ]);
+          } else {
+            qIndex++;
+            renderCurrentQuestion();
+          }
+        }, 850);
+      } else {
+        btn.classList.add("wrong");
+        if (correctBtn) correctBtn.classList.add("correct");
+
+        setTimeout(() => {
+          openDialog("إجابة خاطئة — مع الأسف", `توقفت عند السؤال ${qIndex + 1}. يمكنك بدء جولة جديدة من الرئيسية.`, [
+            { label: "العودة للرئيسية", cb: () => showScreen("screen-home") }
+          ]);
+        }, 1050);
+      }
+    }
+
+    function startQuiz() {
+      qIndex = 0;
+      roundQuestions = generate32Questions();
+      document.getElementById("life-5050").disabled = false;
+      document.getElementById("life-phone").disabled = false;
+      document.getElementById("life-audience").disabled = false;
+      showScreen("screen-game");
+      renderCurrentQuestion();
+    }
+
+    document.getElementById("screen-splash").addEventListener("click", () => {
+      showScreen("screen-home");
+    });
+
+    document.getElementById("btn-exit-home").addEventListener("click", () => {
+      showScreen("screen-splash");
+    });
+
+    document.getElementById("btn-edit-name").addEventListener("click", () => {
+      const newName = prompt("اكتب اسمك:", playerName);
+      if (newName && newName.trim()) {
+        playerName = newName.trim();
+        document.getElementById("player-name-label").textContent = `أهلاً وسهلاً ${playerName}`;
+      }
+    });
+
+    document.getElementById("btn-start-quiz").addEventListener("click", startQuiz);
+
+    document.getElementById("btn-back-home").addEventListener("click", () => {
+      clearRevealTimers();
+      showScreen("screen-home");
+    });
+
+    document.getElementById("btn-withdraw-game").addEventListener("click", () => {
+      clearRevealTimers();
+      const won = qIndex > 0 ? PRIZES_32[qIndex - 1] : 0;
+      openDialog("انسحاب", `انسحبت برصيد <strong>${won.toLocaleString()} ريال</strong> لهذا السؤال.`, [
+        { label: "الرئيسية", cb: () => showScreen("screen-home") }
+      ]);
+    });
+
+    document.getElementById("life-5050").addEventListener("click", () => {
+      if (answerLocked) return;
+      document.getElementById("life-5050").disabled = true;
+      const curQ = roundQuestions[qIndex];
+      const wrongs = [...document.querySelectorAll(".opt-btn.revealed")].filter(b => Number(b.dataset.idx) !== curQ.ans);
+      shuffle(wrongs).slice(0, 2).forEach(b => b.classList.add("hidden-5050"));
+    });
+
+    document.getElementById("life-phone").addEventListener("click", () => {
+      if (answerLocked) return;
+      document.getElementById("life-phone").disabled = true;
+      const curQ = roundQuestions[qIndex];
+      openDialog("📞 الاتصال بصديق", `الصديق يرشح الإجابة: <strong>${curQ.ans + 1}- ${curQ.opts[curQ.ans]}</strong>`, [
+        { label: "حسناً", cb: null }
+      ]);
+    });
+
+    document.getElementById("life-audience").addEventListener("click", () => {
+      if (answerLocked) return;
+      document.getElementById("life-audience").disabled = true;
+      const curQ = roundQuestions[qIndex];
+      openDialog("👥 رأي الجمهور", `أغلبية الجمهور تختار: <strong>${curQ.ans + 1}- ${curQ.opts[curQ.ans]}</strong>`, [
+        { label: "متابعة", cb: null }
+      ]);
+    });
+
+    document.getElementById("btn-ad-skip").addEventListener("click", () => {
+      if (answerLocked) return;
+      answerLocked = true;
+      clearRevealTimers();
+      openDialog("🎬 إعلان تخطي السؤال", "تمت مشاهدة الإعلان وسيتم الانتقال للسؤال التالي.", [
+        {
+          label: "متابعة",
+          cb: () => {
+            if (qIndex + 1 >= 32) {
+              showScreen("screen-home");
+            } else {
+              qIndex++;
+              renderCurrentQuestion();
+            }
+          }
+        }
+      ]);
+    });
+  </script>
+</body>
+</html>
