@@ -45,7 +45,7 @@
 
     .studio-bg {
       background:
-        linear-gradient(180deg, rgba(4, 7, 20, 0.45) 0%, rgba(2, 4, 12, 0.84) 100%),
+        linear-gradient(180deg, rgba(4, 7, 20, 0.42) 0%, rgba(2, 4, 12, 0.82) 100%),
         url("./1.png") no-repeat center center;
       background-size: cover;
     }
@@ -497,7 +497,7 @@
     }
 
     .dialog-box {
-      width: min(440px, 90vw);
+      width: min(460px, 92vw);
       background: #081738;
       border: 2px solid #38bdf8;
       border-radius: 16px;
@@ -520,14 +520,63 @@
 
     .timer-badge {
       display: inline-block;
-      margin: 6px 0 10px;
-      padding: 4px 12px;
+      margin: 8px auto 6px;
+      padding: 6px 18px;
       border-radius: 999px;
       background: #0f172a;
-      border: 1px solid #38bdf8;
+      border: 2px solid #f59e0b;
       color: #fde047;
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 900;
+    }
+
+    .poll-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0 6px;
+      text-align: right;
+    }
+
+    .poll-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .poll-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .poll-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 13px;
+    }
+
+    .summary-table td {
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      padding: 7px 10px;
+      font-weight: 800;
+    }
+
+    .summary-table td:first-child {
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      width: 40%;
     }
 
     .dialog-btn {
@@ -650,6 +699,12 @@
 
     const SAFE_STEPS = new Set([5, 10, 15]);
 
+    const QUESTION_ORDINALS_AR = [
+      "الأول", "الثاني", "الثالث", "الرابع", "الخامس",
+      "السادس", "السابع", "الثامن", "التاسع", "العاشر",
+      "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر"
+    ];
+
     const SPORTS_QUESTIONS = [
       { level: 1, q: "أي منتخب توج بكأس العالم 2022 في قطر؟", opts: ["الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"], ans: 0 },
       { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11", "10", "9", "12"], ans: 0 },
@@ -673,7 +728,7 @@
       { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
-    /* ==================== نظام الصوت ==================== */
+    /* ==================== نظام الصوت والموسيقى المتغيرة ==================== */
     let soundEnabled = true;
 
     function makeAudio(fileName) {
@@ -687,17 +742,55 @@
       intro: makeAudio("مقدمة من سيربح المليون mp3.2"),
       hostIntro: makeAudio("[جورج قرداحي ]نقدم ......هداء. mp3"),
       bgMusic: makeAudio("موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"),
+      thinking: makeAudio("موسيقى للمسابقات.mp3"),
       phoneYounes: makeAudio("اللاعب-العراقي-يونس-محمود-2026-03-12-12-19-سفاح-اسيا-العراقي.mp3"),
       audience: makeAudio("موسيقى تصويت الجمهور ببرنامج من سيربح المليون Music public vote for the program earn_ millions.mp3")
     };
 
     audioFiles.intro.loop = true;
     audioFiles.bgMusic.loop = true;
-    audioFiles.phoneYounes.loop = true;
+    audioFiles.thinking.loop = true;
+    audioFiles.phoneYounes.loop = false;
     audioFiles.audience.loop = true;
 
+    let synthCtx = null;
+    function playTone(freq, duration = 0.22, type = "sine", vol = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!synthCtx) synthCtx = new AudioContext();
+        if (synthCtx.state === "suspended") synthCtx.resume();
+        const osc = synthCtx.createOscillator();
+        const gain = synthCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, synthCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(synthCtx.destination);
+        osc.start();
+        osc.stop(synthCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSelectSound() {
+      playTone(440, 0.2, "triangle", 0.16);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.16, "triangle", 0.18);
+      setTimeout(() => playTone(659.25, 0.16, "triangle", 0.18), 140);
+      setTimeout(() => playTone(783.99, 0.35, "triangle", 0.2), 280);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.25, "sawtooth", 0.15);
+      setTimeout(() => playTone(185, 0.45, "sawtooth", 0.15), 220);
+    }
+
     function stopAllEffects() {
-      ["hostIntro", "phoneYounes", "audience"].forEach(key => {
+      ["hostIntro", "thinking", "phoneYounes", "audience"].forEach(key => {
         const a = audioFiles[key];
         a.pause();
         a.currentTime = 0;
@@ -709,7 +802,7 @@
 
     function playLoopTrack(key) {
       if (!soundEnabled) return;
-      ["intro", "bgMusic", "phoneYounes", "audience"].forEach(k => {
+      ["intro", "bgMusic", "thinking", "phoneYounes", "audience"].forEach(k => {
         if (k !== key) {
           audioFiles[k].pause();
           audioFiles[k].currentTime = 0;
@@ -726,17 +819,32 @@
       track.play().catch(() => {});
     }
 
-    function speakQuestionAndOptions(qObj) {
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
+    function speakText(text, onDone) {
+      if (!soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
-        const spokenText = `السؤال: ${qObj.q}. الخيارات: الأول: ${qObj.opts[0]}. الثاني: ${qObj.opts[1]}. الثالث: ${qObj.opts[2]}. الرابع: ${qObj.opts[3]}`;
-        const utter = new SpeechSynthesisUtterance(spokenText);
+        const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "ar-SA";
         utter.rate = 0.98;
         utter.pitch = 0.92;
+        if (onDone) {
+          utter.onend = onDone;
+          utter.onerror = onDone;
+        }
         window.speechSynthesis.speak(utter);
-      } catch (e) {}
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
+    function speakQuestionAndOptions(qObj) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      const ordinal = QUESTION_ORDINALS_AR[qIndex] || `${qIndex + 1}`;
+      const spokenText = `السؤال ${ordinal}: ${qObj.q}. الخيارات: الأول: ${qObj.opts[0]}. الثاني: ${qObj.opts[1]}. الثالث: ${qObj.opts[2]}. الرابع: ${qObj.opts[3]}`;
+      speakText(spokenText);
     }
 
     function enNum(n) {
@@ -848,8 +956,10 @@
     function renderCurrentQuestion() {
       clearRevealTimers();
       answerLocked = false;
+      playLoopTrack("bgMusic");
 
       const curQ = roundQuestions[qIndex];
+      const ordinal = QUESTION_ORDINALS_AR[qIndex] || `${qIndex + 1}`;
       document.getElementById("q-main-text").textContent = curQ.q;
 
       const board = document.getElementById("options-board");
@@ -866,12 +976,16 @@
       });
 
       renderLadder();
-      speakQuestionAndOptions(curQ);
+
+      speakText(`السؤال ${ordinal}`, () => {
+        playLoopTrack("thinking");
+        speakQuestionAndOptions(curQ);
+      });
 
       buttons.forEach((btn, pos) => {
         const timer = setTimeout(() => {
           btn.classList.add("revealed");
-        }, 400 * (pos + 1));
+        }, 450 * (pos + 1));
         revealTimers.push(timer);
       });
     }
@@ -880,9 +994,25 @@
       usedQuestionIndexes.clear();
     }
 
+    function openResultSummary(title, amountWon, statusText, onHome) {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+      openDialog(
+        title,
+        `<table class="summary-table">
+          <tr><td>المتسابق</td><td>${playerName}</td></tr>
+          <tr><td>الحالة</td><td>${statusText}</td></tr>
+          <tr><td>المبلغ</td><td>${enNum(amountWon)} ريال</td></tr>
+          <tr><td>التاريخ</td><td>${dateStr}</td></tr>
+        </table>`,
+        [{ label: "الصفحة الرئيسية", cb: onHome }]
+      );
+    }
+
     function pickOption(chosen, btn) {
       if (answerLocked) return;
       answerLocked = true;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const allBtns = [...document.querySelectorAll(".opt-btn")];
       allBtns.forEach(b => (b.style.pointerEvents = "none"));
@@ -891,36 +1021,42 @@
       const correctBtn = allBtns.find(b => Number(b.dataset.idx) === curQ.ans);
 
       btn.classList.add("selecting");
+      playSelectSound();
 
       setTimeout(() => {
         btn.classList.remove("selecting");
         if (chosen === curQ.ans) {
           btn.classList.add("correct");
+          playCorrectSound();
+          playLoopTrack("bgMusic");
           totalEarnings += PRIZES_15[qIndex];
           document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
 
           setTimeout(() => {
             if (qIndex + 1 >= 15) {
-              openDialog("مبروك الفوز!", `أكملت جميع الأسئلة الـ 15 بنجاح! رصيدك: <strong>${enNum(totalEarnings)}</strong>.`, [
-                { label: "الرئيسية", cb: () => showScreen("screen-home") }
-              ]);
+              openResultSummary("مبروك الفوز بالمليون!", totalEarnings, "أكملت 15 سؤالاً", () => showScreen("screen-home"));
             } else {
               qIndex++;
               renderCurrentQuestion();
             }
-          }, 800);
+          }, 1100);
         } else {
           btn.classList.add("wrong");
           if (correctBtn) correctBtn.classList.add("correct");
+          playWrongSound();
+          playLoopTrack("intro");
           resetPoolOnLossOrExit();
 
           setTimeout(() => {
-            openDialog("إجابة خاطئة", `توقفت عند السؤال ${enNum(qIndex + 1)}. عند الدخول واللعب مرة أخرى ستُفتح الأسئلة من جديد.`, [
-              { label: "الرئيسية", cb: () => showScreen("screen-home") }
-            ]);
-          }, 1050);
+            openResultSummary(
+              "إجابة خاطئة",
+              0,
+              `توقفت عند السؤال ${enNum(qIndex + 1)}`,
+              () => showScreen("screen-home")
+            );
+          }, 1300);
         }
-      }, 650);
+      }, 750);
     }
 
     function startQuiz() {
@@ -977,15 +1113,16 @@
 
     document.getElementById("btn-withdraw-game").addEventListener("click", () => {
       clearRevealTimers();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
-      openDialog("انسحاب", `انسحبت برصيد <strong>${enNum(won)}</strong>.`, [
-        { label: "الرئيسية", cb: () => showScreen("screen-home") }
-      ]);
+      playLoopTrack("intro");
+      openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
     });
 
     document.getElementById("life-5050").addEventListener("click", () => {
       if (answerLocked) return;
       document.getElementById("life-5050").disabled = true;
+      playSelectSound();
       const curQ = roundQuestions[qIndex];
       const wrongs = [...document.querySelectorAll(".opt-btn.revealed")].filter(b => Number(b.dataset.idx) !== curQ.ans);
       shuffle(wrongs).slice(0, 2).forEach(b => b.classList.add("hidden-5050"));
@@ -994,6 +1131,8 @@
     document.getElementById("life-phone").addEventListener("click", () => {
       if (answerLocked) return;
       document.getElementById("life-phone").disabled = true;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
       const curQ = roundQuestions[qIndex];
       let remainingSec = 25;
 
@@ -1011,7 +1150,7 @@
          <div id="call-countdown" class="timer-badge">${fmtTime(remainingSec)}</div>`,
         [{ label: "إنهاء الاتصال", cb: null }],
         () => {
-          playLoopTrack("bgMusic");
+          playLoopTrack("thinking");
         }
       );
 
@@ -1024,7 +1163,7 @@
         }
         if (remainingSec <= 0) {
           clearCallTimer();
-          playLoopTrack("bgMusic");
+          playLoopTrack("thinking");
           if (badge) {
             badge.textContent = "00:00 — انتهى وقت الاتصال";
           }
@@ -1035,14 +1174,39 @@
     document.getElementById("life-audience").addEventListener("click", () => {
       if (answerLocked) return;
       document.getElementById("life-audience").disabled = true;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
       const curQ = roundQuestions[qIndex];
       playLoopTrack("audience");
+
+      const pcts = [10, 12, 15, 18];
+      const baseMain = 62;
+      let leftOver = 100 - baseMain;
+      const otherPcts = shuffle(pcts).slice(0, 3);
+      const sumOthers = otherPcts.reduce((a, b) => a + b, 0);
+      const scaledOthers = otherPcts.map(v => Math.max(2, Math.round((v / sumOthers) * leftOver)));
+      const diff = 100 - (baseMain + scaledOthers.reduce((a, b) => a + b, 0));
+      scaledOthers[0] += diff;
+
+      let otherIdx = 0;
+      const barsHtml = [0, 1, 2, 3].map(i => {
+        const pct = i === curQ.ans ? baseMain : scaledOthers[otherIdx++];
+        return `
+          <div class="poll-row">
+            <span>${enNum(i + 1)}- ${curQ.opts[i]}</span>
+            <div class="poll-track"><div class="poll-fill" style="width:${pct}%"></div></div>
+            <span>${enNum(pct)}%</span>
+          </div>
+        `;
+      }).join("");
+
       openDialog(
-        "👥 رأي الجمهور",
-        `أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`,
+        "👥 تصويت الجمهور",
+        `<div class="poll-bars">${barsHtml}</div>
+         <div>أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong></div>`,
         [{ label: "متابعة", cb: null }],
         () => {
-          playLoopTrack("bgMusic");
+          playLoopTrack("thinking");
         }
       );
     });
@@ -1051,6 +1215,7 @@
       if (answerLocked) return;
       answerLocked = true;
       clearRevealTimers();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       openDialog("🎬 تخطي السؤال", "سيتم الانتقال إلى السؤال التالي.", [
         {
           label: "متابعة",
