@@ -287,15 +287,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 6px 14px 8px;
+      padding: 8px 16px 10px;
       direction: rtl;
     }
 
     .q-hex-box {
       width: 97%;
       margin: 0 auto;
-      min-height: 82px;
-      background: linear-gradient(180deg, #06122c 0%, #020510 100%);
+      min-height: 78px;
+      background: linear-gradient(180deg, #071636 0%, #020612 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
         42px 0%,
@@ -305,7 +305,7 @@
         42px 100%,
         0% 50%
       );
-      padding: 8px 46px;
+      padding: 10px 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -314,18 +314,11 @@
       filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.5));
     }
 
-    .q-step-info {
-      font-size: 12px;
-      font-weight: 800;
-      color: #7dd3fc;
-      margin-bottom: 2px;
-    }
-
     .q-main-text {
-      font-size: clamp(15px, 2.1vw, 22px);
+      font-size: clamp(16px, 2.2vw, 23px);
       font-weight: 800;
       color: #ffffff;
-      line-height: 1.28;
+      line-height: 1.3;
     }
 
     .options-board {
@@ -333,12 +326,12 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 12px;
+      gap: 9px 14px;
     }
 
     .opt-btn {
       min-height: 46px;
-      background: linear-gradient(180deg, #06122c 0%, #020510 100%);
+      background: linear-gradient(180deg, #071636 0%, #020612 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
         34px 0%,
@@ -349,9 +342,9 @@
         0% 50%
       );
       color: #ffffff;
-      font-size: clamp(13px, 1.65vw, 17px);
+      font-size: clamp(14px, 1.7vw, 18px);
       font-weight: 800;
-      padding: 5px 36px;
+      padding: 6px 38px;
       cursor: pointer;
       opacity: 0;
       transform: translateY(8px) scale(0.97);
@@ -367,8 +360,8 @@
     }
 
     .opt-btn.selecting {
-      background: linear-gradient(90deg, #b45309, #f59e0b, #b45309);
-      color: #090d16;
+      background: linear-gradient(90deg, #c2410c, #f97316, #c2410c);
+      color: #ffffff;
       font-weight: 900;
     }
 
@@ -390,10 +383,8 @@
     .game-bottom-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
-      font-size: 11px;
-      color: #e2e8f0;
       padding: 0 4px;
     }
 
@@ -401,9 +392,9 @@
       background: rgba(8, 16, 38, 0.85);
       border: 1px solid rgba(147, 197, 253, 0.5);
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -411,13 +402,13 @@
     /* العمود الجانبي على اليمين */
     .game-sidebar {
       width: 28%;
-      min-width: 205px;
-      max-width: 300px;
+      min-width: 210px;
+      max-width: 310px;
       height: 100%;
       background:
-        radial-gradient(circle at 70% 55%, rgba(56, 189, 248, 0.24), transparent 55%),
+        radial-gradient(circle at 75% 55%, rgba(56, 189, 248, 0.22), transparent 55%),
         radial-gradient(circle at 25% 75%, rgba(239, 68, 68, 0.18), transparent 55%),
-        linear-gradient(180deg, rgba(14, 28, 66, 0.88) 0%, rgba(6, 11, 28, 0.95) 100%);
+        linear-gradient(180deg, rgba(14, 28, 66, 0.9) 0%, rgba(6, 11, 28, 0.96) 100%);
       border-left: 1px solid rgba(147, 197, 253, 0.28);
       padding: 6px 10px;
       display: flex;
@@ -433,7 +424,7 @@
     }
 
     .life-btn {
-      height: 36px;
+      height: 34px;
       border-radius: 999px;
       border: 2px solid #cbd5e1;
       background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
@@ -449,9 +440,9 @@
     }
 
     .ad-skip-btn {
-      width: 86px;
+      width: 84px;
       align-self: flex-start;
-      height: 28px;
+      height: 26px;
       border-radius: 8px;
       border: 1.5px solid #cbd5e1;
       background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
@@ -459,27 +450,29 @@
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
+    /* السلم 15 سؤالاً ظاهراً بالكامل بدون تمرير */
     .ladder-box {
       flex: 1;
-      overflow-y: auto;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 3px;
+      justify-content: space-between;
+      gap: 1px;
     }
 
     .step-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 3px 10px;
+      padding: 1px 10px;
       border-radius: 4px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #f59e0b;
+      line-height: 1.25;
     }
 
     .step-row.safe {
@@ -612,18 +605,14 @@
         </div>
 
         <div class="q-hex-box">
-          <div id="q-step-info" class="q-step-info">Question 1 of 15 — Prize: 100</div>
-          <div id="q-main-text" class="q-main-text">Loading question...</div>
+          <div id="q-main-text" class="q-main-text">...</div>
         </div>
 
         <div id="options-board" class="options-board"></div>
 
         <div class="game-bottom-bar">
-          <div>
-            <button id="btn-back-home" class="mini-action-btn">الرئيسية</button>
-            <button id="btn-withdraw-game" class="mini-action-btn">انسحاب</button>
-          </div>
-          <span id="reveal-status">Revealing options...</span>
+          <button id="btn-back-home" class="mini-action-btn">الرئيسية</button>
+          <button id="btn-withdraw-game" class="mini-action-btn">انسحاب</button>
         </div>
       </div>
 
@@ -775,12 +764,7 @@
       answerLocked = false;
 
       const curQ = roundQuestions[qIndex];
-      const stepNum = qIndex + 1;
-      const prize = PRIZES_15[qIndex];
-
-      document.getElementById("q-step-info").textContent = `Question ${enNum(stepNum)} of 15 — Prize: ${enNum(prize)}`;
       document.getElementById("q-main-text").textContent = curQ.q;
-      document.getElementById("reveal-status").textContent = "Revealing options...";
 
       const board = document.getElementById("options-board");
       board.innerHTML = "";
@@ -800,10 +784,7 @@
       buttons.forEach((btn, pos) => {
         const timer = setTimeout(() => {
           btn.classList.add("revealed");
-          if (pos === buttons.length - 1) {
-            document.getElementById("reveal-status").textContent = "Select the correct answer";
-          }
-        }, 420 * (pos + 1));
+        }, 400 * (pos + 1));
         revealTimers.push(timer);
       });
     }
