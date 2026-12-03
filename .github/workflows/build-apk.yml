@@ -63,12 +63,6 @@ jobs:
                   'android:launchMode="singleTask"\n            android:screenOrientation="landscape"',
                   1
               )
-          manifest = re.sub(
-              r'android:theme="[^"]*"',
-              'android:theme="@android:style/Theme.NoTitleBar.Fullscreen"',
-              manifest,
-              count=1
-          )
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(manifest)
 
@@ -76,12 +70,10 @@ jobs:
               with open(styles_path, "r", encoding="utf-8") as sf:
                   s_xml = sf.read()
               if "android:windowFullscreen" not in s_xml:
-                  s_xml = s_xml.replace(
-                      "</resources>",
-                      '    <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.NoActionBar">\n'
-                      '        <item name="android:windowFullscreen">true</item>\n'
-                      '        <item name="android:windowNoTitle">true</item>\n'
-                      '    </style>\n</resources>'
+                  s_xml = re.sub(
+                      r'(<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>)',
+                      r'\1\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowNoTitle">true</item>',
+                      s_xml
                   )
               with open(styles_path, "w", encoding="utf-8") as sf:
                   sf.write(s_xml)
