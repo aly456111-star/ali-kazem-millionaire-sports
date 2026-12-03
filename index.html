@@ -101,7 +101,6 @@
       font-size: 11px;
     }
 
-    /* ==================== الشاشة 1: الافتتاحية ==================== */
     #screen-splash {
       background:
         radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
@@ -139,7 +138,6 @@
       color: #cbd5e1;
     }
 
-    /* ==================== الشاشة 2: الرئيسية ==================== */
     #screen-home {
       flex-direction: column;
       justify-content: space-between;
@@ -267,7 +265,6 @@
       padding: 0 4px;
     }
 
-    /* ==================== الشاشة 3: شاشة اللعب ==================== */
     #screen-game {
       flex-direction: row;
       direction: ltr;
@@ -728,96 +725,89 @@
       { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
-    /* ==================== نظام الصوت والموسيقى المتغيرة ==================== */
+    /* ==================== نظام الموسيقى حسب حالة اللعبة ==================== */
     let soundEnabled = true;
+    let currentMusicKey = null;
 
-    function makeAudio(fileName) {
-      const a = new Audio();
-      a.src = `./${encodeURIComponent(fileName)}`;
-      a.preload = "auto";
-      return a;
-    }
+    function createTrack(sources, loop = false) {
+      const audio = new Audio();
+      audio.loop = loop;
+      audio.preload = "auto";
+      let idx = 0;
 
-    const audioFiles = {
-      intro: makeAudio("مقدمة من سيربح المليون mp3.2"),
-      hostIntro: makeAudio("[جورج قرداحي ]نقدم ......هداء. mp3"),
-      bgMusic: makeAudio("موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"),
-      thinking: makeAudio("موسيقى للمسابقات.mp3"),
-      phoneYounes: makeAudio("اللاعب-العراقي-يونس-محمود-2026-03-12-12-19-سفاح-اسيا-العراقي.mp3"),
-      audience: makeAudio("موسيقى تصويت الجمهور ببرنامج من سيربح المليون Music public vote for the program earn_ millions.mp3")
-    };
-
-    audioFiles.intro.loop = true;
-    audioFiles.bgMusic.loop = true;
-    audioFiles.thinking.loop = true;
-    audioFiles.phoneYounes.loop = false;
-    audioFiles.audience.loop = true;
-
-    let synthCtx = null;
-    function playTone(freq, duration = 0.22, type = "sine", vol = 0.14) {
-      if (!soundEnabled) return;
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        if (!synthCtx) synthCtx = new AudioContext();
-        if (synthCtx.state === "suspended") synthCtx.resume();
-        const osc = synthCtx.createOscillator();
-        const gain = synthCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, synthCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(synthCtx.destination);
-        osc.start();
-        osc.stop(synthCtx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    function playSelectSound() {
-      playTone(440, 0.2, "triangle", 0.16);
-    }
-
-    function playCorrectSound() {
-      playTone(523.25, 0.16, "triangle", 0.18);
-      setTimeout(() => playTone(659.25, 0.16, "triangle", 0.18), 140);
-      setTimeout(() => playTone(783.99, 0.35, "triangle", 0.2), 280);
-    }
-
-    function playWrongSound() {
-      playTone(260, 0.25, "sawtooth", 0.15);
-      setTimeout(() => playTone(185, 0.45, "sawtooth", 0.15), 220);
-    }
-
-    function stopAllEffects() {
-      ["hostIntro", "thinking", "phoneYounes", "audience"].forEach(key => {
-        const a = audioFiles[key];
-        a.pause();
-        a.currentTime = 0;
-      });
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+      function tryLoad() {
+        if (idx >= sources.length) return;
+        audio.src = encodeURI(sources[idx]);
       }
-    }
 
-    function playLoopTrack(key) {
-      if (!soundEnabled) return;
-      ["intro", "bgMusic", "thinking", "phoneYounes", "audience"].forEach(k => {
-        if (k !== key) {
-          audioFiles[k].pause();
-          audioFiles[k].currentTime = 0;
+      audio.addEventListener("error", () => {
+        idx += 1;
+        if (idx < sources.length) {
+          tryLoad();
+          if (currentMusicKey && tracks[currentMusicKey] === audio && soundEnabled) {
+            audio.play().catch(() => {});
+          }
         }
       });
-      const track = audioFiles[key];
-      track.play().catch(() => {});
+
+      tryLoad();
+      return audio;
     }
 
-    function playOneShot(key) {
-      if (!soundEnabled) return;
-      const track = audioFiles[key];
-      track.currentTime = 0;
-      track.play().catch(() => {});
+    const tracks = {
+      splashHome: createTrack([
+        "./sounds/splash-home.mp3",
+        "./مقدمة من سيربح المليون mp3.2"
+      ], true),
+      questions: createTrack([
+        "./sounds/questions.mp3",
+        "./موسيقى للمسابقات.mp3",
+        "./موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"
+      ], true),
+      phone: createTrack([
+        "./sounds/phone.mp3",
+        "./اللاعب-العراقي-يونس-محمود-2026-03-12-12-19-سفاح-اسيا-العراقي.mp3"
+      ], false),
+      audience: createTrack([
+        "./sounds/audience.mp3",
+        "./موسيقى تصويت الجمهور ببرنامج من سيربح المليون Music public vote for the program earn_ millions.mp3"
+      ], true),
+      correct: createTrack([
+        "./sounds/correct.mp3",
+        "./موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"
+      ], false),
+      wrong: createTrack([
+        "./sounds/wrong.mp3",
+        "./مقدمة من سيربح المليون mp3.2"
+      ], false)
+    };
+
+    function stopAllMusic() {
+      Object.values(tracks).forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
     }
+
+    function playMusic(key) {
+      currentMusicKey = key;
+      stopAllMusic();
+      if (!soundEnabled || !tracks[key]) return;
+      tracks[key].play().catch(() => {});
+    }
+
+    function unlockAudioOnFirstTouch() {
+      const unlock = () => {
+        if (soundEnabled && currentMusicKey && tracks[currentMusicKey]) {
+          tracks[currentMusicKey].play().catch(() => {});
+        }
+        document.removeEventListener("touchstart", unlock);
+        document.removeEventListener("click", unlock);
+      };
+      document.addEventListener("touchstart", unlock, { passive: true });
+      document.addEventListener("click", unlock, { passive: true });
+    }
+    unlockAudioOnFirstTouch();
 
     function speakText(text, onDone) {
       if (!soundEnabled || !("speechSynthesis" in window)) {
@@ -872,10 +862,8 @@
       document.getElementById(id).classList.add("active");
 
       if (id === "screen-splash" || id === "screen-home") {
-        stopAllEffects();
-        playLoopTrack("intro");
-      } else if (id === "screen-game") {
-        playLoopTrack("bgMusic");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        playMusic("splashHome");
       }
     }
 
@@ -956,7 +944,7 @@
     function renderCurrentQuestion() {
       clearRevealTimers();
       answerLocked = false;
-      playLoopTrack("bgMusic");
+      playMusic("questions");
 
       const curQ = roundQuestions[qIndex];
       const ordinal = QUESTION_ORDINALS_AR[qIndex] || `${qIndex + 1}`;
@@ -976,9 +964,7 @@
       });
 
       renderLadder();
-
       speakText(`السؤال ${ordinal}`, () => {
-        playLoopTrack("thinking");
         speakQuestionAndOptions(curQ);
       });
 
@@ -1021,14 +1007,12 @@
       const correctBtn = allBtns.find(b => Number(b.dataset.idx) === curQ.ans);
 
       btn.classList.add("selecting");
-      playSelectSound();
 
       setTimeout(() => {
         btn.classList.remove("selecting");
         if (chosen === curQ.ans) {
           btn.classList.add("correct");
-          playCorrectSound();
-          playLoopTrack("bgMusic");
+          playMusic("correct");
           totalEarnings += PRIZES_15[qIndex];
           document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
 
@@ -1039,12 +1023,11 @@
               qIndex++;
               renderCurrentQuestion();
             }
-          }, 1100);
+          }, 1400);
         } else {
           btn.classList.add("wrong");
           if (correctBtn) correctBtn.classList.add("correct");
-          playWrongSound();
-          playLoopTrack("intro");
+          playMusic("wrong");
           resetPoolOnLossOrExit();
 
           setTimeout(() => {
@@ -1054,7 +1037,7 @@
               `توقفت عند السؤال ${enNum(qIndex + 1)}`,
               () => showScreen("screen-home")
             );
-          }, 1300);
+          }, 1500);
         }
       }, 750);
     }
@@ -1066,12 +1049,12 @@
       document.getElementById("life-phone").disabled = false;
       document.getElementById("life-audience").disabled = false;
       showScreen("screen-game");
-      playOneShot("hostIntro");
       renderCurrentQuestion();
     }
 
+    playMusic("splashHome");
+
     document.getElementById("screen-splash").addEventListener("click", () => {
-      playLoopTrack("intro");
       showScreen("screen-home");
     });
 
@@ -1084,15 +1067,11 @@
       const btn = document.getElementById("btn-toggle-sound");
       if (!soundEnabled) {
         btn.textContent = "🔇 الصوت مكتوم";
-        Object.values(audioFiles).forEach(a => a.pause());
+        stopAllMusic();
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       } else {
         btn.textContent = "🔊 الصوت مفعل";
-        if (document.getElementById("screen-game").classList.contains("active")) {
-          playLoopTrack("bgMusic");
-        } else {
-          playLoopTrack("intro");
-        }
+        if (currentMusicKey) playMusic(currentMusicKey);
       }
     });
 
@@ -1115,14 +1094,13 @@
       clearRevealTimers();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
-      playLoopTrack("intro");
+      playMusic("splashHome");
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
     });
 
     document.getElementById("life-5050").addEventListener("click", () => {
       if (answerLocked) return;
       document.getElementById("life-5050").disabled = true;
-      playSelectSound();
       const curQ = roundQuestions[qIndex];
       const wrongs = [...document.querySelectorAll(".opt-btn.revealed")].filter(b => Number(b.dataset.idx) !== curQ.ans);
       shuffle(wrongs).slice(0, 2).forEach(b => b.classList.add("hidden-5050"));
@@ -1135,8 +1113,7 @@
 
       const curQ = roundQuestions[qIndex];
       let remainingSec = 25;
-
-      playLoopTrack("phoneYounes");
+      playMusic("phone");
 
       function fmtTime(sec) {
         const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -1150,7 +1127,7 @@
          <div id="call-countdown" class="timer-badge">${fmtTime(remainingSec)}</div>`,
         [{ label: "إنهاء الاتصال", cb: null }],
         () => {
-          playLoopTrack("thinking");
+          playMusic("questions");
         }
       );
 
@@ -1163,7 +1140,7 @@
         }
         if (remainingSec <= 0) {
           clearCallTimer();
-          playLoopTrack("thinking");
+          playMusic("questions");
           if (badge) {
             badge.textContent = "00:00 — انتهى وقت الاتصال";
           }
@@ -1177,7 +1154,7 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const curQ = roundQuestions[qIndex];
-      playLoopTrack("audience");
+      playMusic("audience");
 
       const pcts = [10, 12, 15, 18];
       const baseMain = 62;
@@ -1206,7 +1183,7 @@
          <div>أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong></div>`,
         [{ label: "متابعة", cb: null }],
         () => {
-          playLoopTrack("thinking");
+          playMusic("questions");
         }
       );
     });
