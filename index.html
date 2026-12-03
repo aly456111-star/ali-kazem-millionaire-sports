@@ -20,6 +20,7 @@
       background: #040714;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       color: #ffffff;
+      font-variant-numeric: lining-nums;
     }
 
     #app-landscape {
@@ -44,26 +45,27 @@
 
     .studio-bg {
       background:
-        radial-gradient(ellipse at 50% 35%, rgba(59, 130, 246, 0.35), rgba(15, 23, 66, 0.72) 58%, rgba(4, 7, 20, 0.92) 100%),
-        radial-gradient(circle at 22% 28%, rgba(139, 92, 246, 0.42), transparent 45%),
-        radial-gradient(circle at 78% 30%, rgba(14, 165, 233, 0.36), transparent 48%),
+        radial-gradient(ellipse at 50% 35%, rgba(59, 130, 246, 0.34), rgba(15, 23, 66, 0.75) 58%, rgba(4, 7, 20, 0.94) 100%),
+        radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.45), transparent 46%),
+        radial-gradient(circle at 80% 30%, rgba(14, 165, 233, 0.38), transparent 48%),
         repeating-linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.03) 0px,
-          rgba(255, 255, 255, 0.03) 2px,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 2px,
           transparent 2px,
-          transparent 38px
+          transparent 36px
         ),
-        linear-gradient(180deg, #101d4a 0%, #1b174d 48%, #070d24 100%);
+        linear-gradient(180deg, #0f1c47 0%, #1a164b 50%, #060b20 100%);
     }
 
+    /* الشعار الدائري المنقط */
     .dotted-logo {
-      width: 116px;
-      height: 116px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 28%, #2563eb, #0b1c48 72%, #050b1c);
       border: 4px dotted #e0f2fe;
-      box-shadow: 0 0 26px rgba(37, 99, 235, 0.75), inset 0 0 16px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 26px rgba(37, 99, 235, 0.8), inset 0 0 16px rgba(0, 0, 0, 0.72);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -108,6 +110,7 @@
       font-size: 11px;
     }
 
+    /* ==================== الشاشة 1: الافتتاحية ==================== */
     #screen-splash {
       background:
         radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
@@ -145,6 +148,7 @@
       color: #cbd5e1;
     }
 
+    /* ==================== الشاشة 2: الرئيسية ==================== */
     #screen-home {
       flex-direction: column;
       justify-content: space-between;
@@ -196,7 +200,7 @@
     .start-hex-btn {
       min-width: 340px;
       padding: 14px 52px;
-      background: linear-gradient(180deg, #07132b 0%, #020612 100%);
+      background: linear-gradient(180deg, #061129 0%, #020510 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
         42px 0%,
@@ -210,7 +214,7 @@
       font-size: 24px;
       font-weight: 900;
       cursor: pointer;
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.7));
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.75));
     }
 
     .home-bottom {
@@ -218,7 +222,7 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(6, 10, 24, 0.52);
+      background: rgba(6, 10, 24, 0.55);
       padding: 6px 14px 4px;
       border-radius: 10px;
     }
@@ -271,6 +275,7 @@
       padding: 0 4px;
     }
 
+    /* ==================== الشاشة 3: شاشة اللعب ==================== */
     #screen-game {
       flex-direction: row;
       direction: ltr;
@@ -290,7 +295,7 @@
       width: 97%;
       margin: 0 auto;
       min-height: 82px;
-      background: linear-gradient(180deg, #071430 0%, #020612 100%);
+      background: linear-gradient(180deg, #06122c 0%, #020510 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
         42px 0%,
@@ -306,11 +311,11 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+      filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.5));
     }
 
     .q-step-info {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       color: #7dd3fc;
       margin-bottom: 2px;
@@ -333,7 +338,7 @@
 
     .opt-btn {
       min-height: 46px;
-      background: linear-gradient(180deg, #071430 0%, #020612 100%);
+      background: linear-gradient(180deg, #06122c 0%, #020510 100%);
       border: 2px solid #38bdf8;
       clip-path: polygon(
         34px 0%,
@@ -361,12 +366,20 @@
       pointer-events: auto;
     }
 
+    .opt-btn.selecting {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #b45309);
+      color: #090d16;
+      font-weight: 900;
+    }
+
     .opt-btn.correct {
       background: linear-gradient(180deg, #15803d, #14532d);
+      color: #ffffff;
     }
 
     .opt-btn.wrong {
       background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+      color: #ffffff;
     }
 
     .opt-btn.hidden-5050 {
@@ -385,7 +398,7 @@
     }
 
     .mini-action-btn {
-      background: rgba(8, 16, 38, 0.8);
+      background: rgba(8, 16, 38, 0.85);
       border: 1px solid rgba(147, 197, 253, 0.5);
       color: #f8fafc;
       font-size: 11px;
@@ -395,12 +408,16 @@
       cursor: pointer;
     }
 
+    /* العمود الجانبي على اليمين */
     .game-sidebar {
       width: 28%;
       min-width: 205px;
       max-width: 300px;
       height: 100%;
-      background: linear-gradient(180deg, rgba(16, 32, 72, 0.82) 0%, rgba(7, 13, 32, 0.92) 100%);
+      background:
+        radial-gradient(circle at 70% 55%, rgba(56, 189, 248, 0.24), transparent 55%),
+        radial-gradient(circle at 25% 75%, rgba(239, 68, 68, 0.18), transparent 55%),
+        linear-gradient(180deg, rgba(14, 28, 66, 0.88) 0%, rgba(6, 11, 28, 0.95) 100%);
       border-left: 1px solid rgba(147, 197, 253, 0.28);
       padding: 6px 10px;
       display: flex;
@@ -442,7 +459,7 @@
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .ladder-box {
@@ -450,26 +467,29 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      justify-content: center;
+      gap: 3px;
     }
 
     .step-row {
       display: flex;
       justify-content: space-between;
-      padding: 2px 8px;
-      border-radius: 3px;
-      font-size: 11px;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 13px;
       font-weight: 800;
       color: #f59e0b;
     }
 
     .step-row.safe {
-      color: #fde047;
+      color: #f8fafc;
+      font-weight: 900;
     }
 
     .step-row.current {
-      background: linear-gradient(90deg, #b45309, #facc15, #b45309);
-      color: #090d16;
+      background: linear-gradient(90deg, #c2410c, #f97316, #c2410c);
+      color: #ffffff;
       font-weight: 900;
     }
 
@@ -592,8 +612,8 @@
         </div>
 
         <div class="q-hex-box">
-          <div id="q-step-info" class="q-step-info">السؤال 1 من 32 — الجائزة: 100 ريال</div>
-          <div id="q-main-text" class="q-main-text">جاري تحضير السؤال...</div>
+          <div id="q-step-info" class="q-step-info">Question 1 of 15 — Prize: 100</div>
+          <div id="q-main-text" class="q-main-text">Loading question...</div>
         </div>
 
         <div id="options-board" class="options-board"></div>
@@ -603,7 +623,7 @@
             <button id="btn-back-home" class="mini-action-btn">الرئيسية</button>
             <button id="btn-withdraw-game" class="mini-action-btn">انسحاب</button>
           </div>
-          <span id="reveal-status">تظهر الخيارات واحداً تلو الآخر...</span>
+          <span id="reveal-status">Revealing options...</span>
         </div>
       </div>
 
@@ -630,52 +650,44 @@
   </div>
 
   <script>
-    const PRIZES_32 = [
+    const PRIZES_15 = [
       100, 200, 300, 500, 1000,
       2000, 4000, 8000, 16000, 32000,
-      50000, 75000, 100000, 150000, 200000,
-      250000, 300000, 350000, 400000, 450000,
-      500000, 550000, 600000, 650000, 700000,
-      750000, 800000, 850000, 900000, 925000,
-      950000, 1000000
+      64000, 125000, 250000, 500000, 1000000
     ];
 
-    const SAFE_STEPS = new Set([5, 10, 16, 22, 32]);
+    const SAFE_STEPS = new Set([5, 10, 15]);
 
-    const BASE_SPORTS_QUESTIONS = [
+    const SPORTS_QUESTIONS = [
       { level: 1, q: "أي منتخب توج بكأس العالم 2022 في قطر؟", opts: ["الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"], ans: 0 },
-      { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], ans: 0 },
+      { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11", "10", "9", "12"], ans: 0 },
       { level: 1, q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
       { level: 1, q: "ما لون البطاقة التي تعني الطرد المباشر في كرة القدم؟", opts: ["الحمراء", "الصفراء", "الخضراء", "الزرقاء"], ans: 0 },
-      { level: 2, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
+      { level: 1, q: "كم عدد الأشواط الإضافية في مباريات خروج المغلوب عند التعادل؟", opts: ["2", "1", "3", "4"], ans: 0 },
+      { level: 1, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
+      { level: 1, q: "في أي رياضة يُستخدم المضرب والريشة الطائرة؟", opts: ["الريشة الطائرة", "التنس", "الإسكواش", "الجولف"], ans: 0 },
       { level: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
-      { level: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5 مرات", "4 مرات", "3 مرات", "6 مرات"], ans: 0 },
+      { level: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5", "4", "3", "6"], ans: 0 },
+      { level: 2, q: "أي دولة استضافت كأس العالم 2018؟", opts: ["روسيا", "قطر", "البرازيل", "ألمانيا"], ans: 0 },
+      { level: 2, q: "ما هو النادي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟", opts: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول"], ans: 0 },
+      { level: 2, q: "كم عدد اللاعبين في فريق كرة السلة داخل الملعب؟", opts: ["5", "6", "7", "4"], ans: 0 },
+      { level: 2, q: "في أي مدينة تقام بطولة ويمبلدون للتنس؟", opts: ["لندن", "باريس", "نيويورك", "ملبورن"], ans: 0 },
       { level: 3, q: "من هو هداف كأس العالم التاريخي عبر جميع النسخ؟", opts: ["ميروسلاف كلوزه", "رونالدو نازاريو", "بيليه", "غاري لينيكر"], ans: 0 },
       { level: 3, q: "في أي عام تأسس نادي ريال مدريد رسمياً؟", opts: ["1902", "1899", "1905", "1910"], ans: 0 },
-      { level: 3, q: "أي منتخب توج بأول نسخة من كأس العالم عام 1930؟", opts: ["الأوروغواي", "الأرجنتين", "إيطاليا", "البرازيل"], ans: 0 }
+      { level: 3, q: "أي منتخب توج بأول نسخة من كأس العالم عام 1930؟", opts: ["الأوروغواي", "الأرجنتين", "إيطاليا", "البرازيل"], ans: 0 },
+      { level: 3, q: "من فاز بجائزة الكرة الذهبية لعام 2023؟", opts: ["ليونيل ميسي", "إيرلينغ هالاند", "كيليان مبابي", "كيفن دي بروين"], ans: 0 },
+      { level: 3, q: "كم عدد الميداليات الذهبية الأولمبية التي حققها مايكل فيلبس؟", opts: ["23", "18", "15", "20"], ans: 0 },
+      { level: 3, q: "أي منتخب فاز بكأس الأمم الأوروبية يورو 2020؟", opts: ["إيطاليا", "إنجلترا", "إسبانيا", "البرتغال"], ans: 0 },
+      { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
-    function build100PlusBank() {
-      const bank = [...BASE_SPORTS_QUESTIONS];
-      let n = 0;
-      while (bank.length < 105) {
-        const src = BASE_SPORTS_QUESTIONS[n % BASE_SPORTS_QUESTIONS.length];
-        const level = bank.length <= 35 ? 1 : (bank.length <= 70 ? 2 : 3);
-        bank.push({
-          level,
-          q: src.q,
-          opts: [...src.opts],
-          ans: src.ans
-        });
-        n++;
-      }
-      return bank;
+    function enNum(n) {
+      return Number(n).toLocaleString("en-US");
     }
-
-    const ALL_BANK = build100PlusBank();
 
     let playerName = "Ali";
     let totalEarnings = 0;
+    let usedQuestionIndexes = new Set();
     let roundQuestions = [];
     let qIndex = 0;
     let answerLocked = false;
@@ -713,15 +725,24 @@
       return copy;
     }
 
-    function generate32Questions() {
-      const l1 = shuffle(ALL_BANK.filter(x => x.level === 1)).slice(0, 11);
-      const l2 = shuffle(ALL_BANK.filter(x => x.level === 2)).slice(0, 11);
-      const l3 = shuffle(ALL_BANK.filter(x => x.level === 3)).slice(0, 10);
-      return [...l1, ...l2, ...l3].slice(0, 32).map(item => {
-        const mapped = item.opts.map((txt, i) => ({ txt, ok: i === item.ans }));
+    function pickUniqueQuestions15() {
+      let available = SPORTS_QUESTIONS
+        .map((item, idx) => ({ item, idx }))
+        .filter(entry => !usedQuestionIndexes.has(entry.idx));
+
+      if (available.length < 15) {
+        usedQuestionIndexes.clear();
+        available = SPORTS_QUESTIONS.map((item, idx) => ({ item, idx }));
+      }
+
+      const selected = shuffle(available).slice(0, 15);
+      selected.forEach(entry => usedQuestionIndexes.add(entry.idx));
+
+      return selected.map(entry => {
+        const mapped = entry.item.opts.map((txt, i) => ({ txt, ok: i === entry.item.ans }));
         const mixed = shuffle(mapped);
         return {
-          q: item.q,
+          q: entry.item.q,
           opts: mixed.map(m => m.txt),
           ans: mixed.findIndex(m => m.ok)
         };
@@ -736,7 +757,7 @@
     function renderLadder() {
       const box = document.getElementById("ladder-box");
       box.innerHTML = "";
-      for (let step = 32; step >= 1; step--) {
+      for (let step = 15; step >= 1; step--) {
         const idx = step - 1;
         const row = document.createElement("div");
         row.className = "step-row";
@@ -744,11 +765,9 @@
         if (idx === qIndex) row.classList.add("current");
         else if (idx < qIndex) row.classList.add("done");
 
-        row.innerHTML = `<span>${PRIZES_32[idx].toLocaleString()}</span><span>${step}</span>`;
+        row.innerHTML = `<span>${enNum(PRIZES_15[idx])}</span><span>${enNum(step)}</span>`;
         box.appendChild(row);
       }
-      const cur = box.querySelector(".step-row.current");
-      if (cur) cur.scrollIntoView({ block: "center", behavior: "smooth" });
     }
 
     function renderCurrentQuestion() {
@@ -757,21 +776,20 @@
 
       const curQ = roundQuestions[qIndex];
       const stepNum = qIndex + 1;
-      const prize = PRIZES_32[qIndex];
+      const prize = PRIZES_15[qIndex];
 
-      document.getElementById("q-step-info").textContent = `السؤال ${stepNum} من 32 — الجائزة: ${prize.toLocaleString()} ريال`;
+      document.getElementById("q-step-info").textContent = `Question ${enNum(stepNum)} of 15 — Prize: ${enNum(prize)}`;
       document.getElementById("q-main-text").textContent = curQ.q;
-      document.getElementById("reveal-status").textContent = "جاري عرض الخيارات واحداً تلو الآخر...";
+      document.getElementById("reveal-status").textContent = "Revealing options...";
 
       const board = document.getElementById("options-board");
       board.innerHTML = "";
 
-      const visualOrder = [0, 1, 2, 3];
-      const buttons = visualOrder.map(optIdx => {
+      const buttons = [0, 1, 2, 3].map(optIdx => {
         const btn = document.createElement("button");
         btn.className = "opt-btn";
         btn.dataset.idx = optIdx;
-        btn.textContent = `${optIdx + 1}- ${curQ.opts[optIdx]}`;
+        btn.textContent = `${enNum(optIdx + 1)}- ${curQ.opts[optIdx]}`;
         btn.addEventListener("click", () => pickOption(optIdx, btn));
         board.appendChild(btn);
         return btn;
@@ -783,11 +801,15 @@
         const timer = setTimeout(() => {
           btn.classList.add("revealed");
           if (pos === buttons.length - 1) {
-            document.getElementById("reveal-status").textContent = "اختر الإجابة الصحيحة";
+            document.getElementById("reveal-status").textContent = "Select the correct answer";
           }
-        }, 450 * (pos + 1));
+        }, 420 * (pos + 1));
         revealTimers.push(timer);
       });
+    }
+
+    function resetPoolOnLossOrExit() {
+      usedQuestionIndexes.clear();
     }
 
     function pickOption(chosen, btn) {
@@ -800,36 +822,42 @@
       const curQ = roundQuestions[qIndex];
       const correctBtn = allBtns.find(b => Number(b.dataset.idx) === curQ.ans);
 
-      if (chosen === curQ.ans) {
-        btn.classList.add("correct");
-        totalEarnings += PRIZES_32[qIndex];
-        document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${totalEarnings.toLocaleString()} ريال`;
+      btn.classList.add("selecting");
 
-        setTimeout(() => {
-          if (qIndex + 1 >= 32) {
-            openDialog("مبروك الفوز!", `أكملت جميع الأسئلة الـ 32 بنجاح! رصيدك الحالي: <strong>${totalEarnings.toLocaleString()} ريال</strong>.`, [
+      setTimeout(() => {
+        btn.classList.remove("selecting");
+        if (chosen === curQ.ans) {
+          btn.classList.add("correct");
+          totalEarnings += PRIZES_15[qIndex];
+          document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
+
+          setTimeout(() => {
+            if (qIndex + 1 >= 15) {
+              openDialog("مبروك الفوز!", `أكملت جميع الأسئلة الـ 15 بنجاح! رصيدك: <strong>${enNum(totalEarnings)}</strong>.`, [
+                { label: "الرئيسية", cb: () => showScreen("screen-home") }
+              ]);
+            } else {
+              qIndex++;
+              renderCurrentQuestion();
+            }
+          }, 800);
+        } else {
+          btn.classList.add("wrong");
+          if (correctBtn) correctBtn.classList.add("correct");
+          resetPoolOnLossOrExit();
+
+          setTimeout(() => {
+            openDialog("إجابة خاطئة", `توقفت عند السؤال ${enNum(qIndex + 1)}. عند الدخول واللعب مرة أخرى ستُفتح الأسئلة من جديد.`, [
               { label: "الرئيسية", cb: () => showScreen("screen-home") }
             ]);
-          } else {
-            qIndex++;
-            renderCurrentQuestion();
-          }
-        }, 850);
-      } else {
-        btn.classList.add("wrong");
-        if (correctBtn) correctBtn.classList.add("correct");
-
-        setTimeout(() => {
-          openDialog("إجابة خاطئة — مع الأسف", `توقفت عند السؤال ${qIndex + 1}. يمكنك بدء جولة جديدة من الرئيسية.`, [
-            { label: "العودة للرئيسية", cb: () => showScreen("screen-home") }
-          ]);
-        }, 1050);
-      }
+          }, 1050);
+        }
+      }, 650);
     }
 
     function startQuiz() {
       qIndex = 0;
-      roundQuestions = generate32Questions();
+      roundQuestions = pickUniqueQuestions15();
       document.getElementById("life-5050").disabled = false;
       document.getElementById("life-phone").disabled = false;
       document.getElementById("life-audience").disabled = false;
@@ -862,8 +890,8 @@
 
     document.getElementById("btn-withdraw-game").addEventListener("click", () => {
       clearRevealTimers();
-      const won = qIndex > 0 ? PRIZES_32[qIndex - 1] : 0;
-      openDialog("انسحاب", `انسحبت برصيد <strong>${won.toLocaleString()} ريال</strong> لهذا السؤال.`, [
+      const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
+      openDialog("انسحاب", `انسحبت برصيد <strong>${enNum(won)}</strong>.`, [
         { label: "الرئيسية", cb: () => showScreen("screen-home") }
       ]);
     });
@@ -880,7 +908,7 @@
       if (answerLocked) return;
       document.getElementById("life-phone").disabled = true;
       const curQ = roundQuestions[qIndex];
-      openDialog("📞 الاتصال بصديق", `الصديق يرشح الإجابة: <strong>${curQ.ans + 1}- ${curQ.opts[curQ.ans]}</strong>`, [
+      openDialog("📞 الاتصال بصديق", `الصديق يرشح الإجابة: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`, [
         { label: "حسناً", cb: null }
       ]);
     });
@@ -889,7 +917,7 @@
       if (answerLocked) return;
       document.getElementById("life-audience").disabled = true;
       const curQ = roundQuestions[qIndex];
-      openDialog("👥 رأي الجمهور", `أغلبية الجمهور تختار: <strong>${curQ.ans + 1}- ${curQ.opts[curQ.ans]}</strong>`, [
+      openDialog("👥 رأي الجمهور", `أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`, [
         { label: "متابعة", cb: null }
       ]);
     });
@@ -898,11 +926,11 @@
       if (answerLocked) return;
       answerLocked = true;
       clearRevealTimers();
-      openDialog("🎬 إعلان تخطي السؤال", "تمت مشاهدة الإعلان وسيتم الانتقال للسؤال التالي.", [
+      openDialog("🎬 تخطي السؤال", "سيتم الانتقال إلى السؤال التالي.", [
         {
           label: "متابعة",
           cb: () => {
-            if (qIndex + 1 >= 32) {
+            if (qIndex + 1 >= 15) {
               showScreen("screen-home");
             } else {
               qIndex++;
