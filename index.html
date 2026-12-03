@@ -1175,7 +1175,7 @@
       { tier: 3, q: "أي لاعب تنس فاز ببطولة رولان غاروس 14 مرة كرقم قياسي تاريخي؟", opts: ["رافائيل نادال", "روجر فيدرر", "نوفاك ديوكوفيتش", "بيورن بورغ"], ans: 0 }
     ];
 
-    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 13.mp3) ==================== */
+    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 18.mp3) ==================== */
     let soundEnabled = true;
     let activeAudioKey = null;
 
@@ -1199,7 +1199,12 @@
       m10: buildAudio("10.mp3", false),
       m11: buildAudio("11.mp3", false),
       m12: buildAudio("12.mp3", false),
-      m13: buildAudio("13.mp3", false)
+      m13: buildAudio("13.mp3", false),
+      m14: buildAudio("14.mp3", false),
+      m15: buildAudio("15.mp3", false),
+      m16: buildAudio("16.mp3", false),
+      m17: buildAudio("17.mp3", false),
+      m18: buildAudio("18.mp3", false)
     };
 
     function stopOtherMusic(exceptKey) {
@@ -1266,6 +1271,7 @@
     let isStartingIntro = false;
     let introTimer = null;
     let lifelineTimer = null;
+    let friendAnswerRevealTimer = null;
     let revealTimers = [];
     let callTimerInterval = null;
     let swapUsed = false;
@@ -1393,6 +1399,10 @@
         clearTimeout(lifelineTimer);
         lifelineTimer = null;
       }
+      if (friendAnswerRevealTimer) {
+        clearTimeout(friendAnswerRevealTimer);
+        friendAnswerRevealTimer = null;
+      }
       const swapBtn = document.getElementById("life-swap");
       swapBtn.disabled = false;
       swapBtn.classList.remove("used-lifeline", "visible");
@@ -1411,6 +1421,10 @@
       if (callTimerInterval) {
         clearInterval(callTimerInterval);
         callTimerInterval = null;
+      }
+      if (friendAnswerRevealTimer) {
+        clearTimeout(friendAnswerRevealTimer);
+        friendAnswerRevealTimer = null;
       }
     }
 
@@ -1445,12 +1459,6 @@
         actions.appendChild(btn);
       });
       document.getElementById("dialog-backdrop").classList.add("open");
-    }
-
-    function closeDialogOnly() {
-      clearCallTimer();
-      document.getElementById("dialog-box").classList.remove("champion-box");
-      document.getElementById("dialog-backdrop").classList.remove("open");
     }
 
     function shuffle(arr) {
@@ -1645,7 +1653,7 @@
       introTimer = setTimeout(() => {
         introTimer = null;
         launchQuizGameplay();
-      }, 11000);
+      }, 12000);
     }
 
     playAudioKey("m2", false);
@@ -1714,7 +1722,7 @@
       }, 5000);
     });
 
-    /* ==================== الاتصال بصديق -> صوت 11.mp3 لمدة 19 ثانية بدون نافذة انتظار ثم إظهار جواب الاتصال ==================== */
+    /* ==================== الاتصال بصديق -> 11.mp3 (19 ثانية) ثم 14-17.mp3 (4 ثوانٍ) وعداد 30 ثانية ==================== */
     document.getElementById("life-phone").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-phone");
@@ -1723,6 +1731,10 @@
       lifelineBusy = true;
 
       const curQ = roundQuestions[qIndex];
+      const ansNumber = curQ.ans + 1;
+      const friendAudioMap = { 1: "m14", 2: "m15", 3: "m16", 4: "m17" };
+      const friendAudioKey = friendAudioMap[ansNumber] || "m14";
+
       playAudioKey("m11", true);
 
       function fmtTime(sec) {
@@ -1737,11 +1749,11 @@
         audioMap.m11.currentTime = 0;
 
         let remainingSec = 30;
-        playAudioKey("m6", true);
+        playAudioKey(friendAudioKey, true);
 
         openDialog(
           "📞 الاتصال بصديق",
-          `<div>صديق يرشح الإجابة: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong></div>
+          `<div id="friend-answer-slot" style="min-height:24px;color:#cbd5e1;font-weight:700;">جاري سماع رد الصديق...</div>
            <div id="call-countdown" class="timer-badge">${fmtTime(remainingSec)}</div>`,
           [{ label: "إنهاء الاتصال", cb: null }],
           () => {
@@ -1766,6 +1778,17 @@
             }
           }
         }, 1000);
+
+        friendAnswerRevealTimer = setTimeout(() => {
+          friendAnswerRevealTimer = null;
+          playAudioKey("m6", true);
+          const slot = document.getElementById("friend-answer-slot");
+          if (slot) {
+            slot.style.color = "#ffffff";
+            slot.style.fontWeight = "800";
+            slot.innerHTML = `صديق يرشح الإجابة: <strong>${enNum(ansNumber)}- ${curQ.opts[curQ.ans]}</strong>`;
+          }
+        }, 4000);
       }, 19000);
     });
 
@@ -1821,13 +1844,27 @@
       }, 7000);
     });
 
+    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ فقط + صوت 18.mp3 لمدة 7 ثوانٍ ==================== */
     document.getElementById("life-swap").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || swapUsed || qIndex < 4) return;
       swapUsed = true;
+      lifelineBusy = true;
+      clearRevealTimers();
+
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
-      roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
-      renderCurrentQuestion();
+
+      playAudioKey("m18", true);
+
+      lifelineTimer = setTimeout(() => {
+        lifelineTimer = null;
+        audioMap.m18.pause();
+        audioMap.m18.currentTime = 0;
+
+        roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
+        lifelineBusy = false;
+        renderCurrentQuestion();
+      }, 7000);
     });
 
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
