@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          if [ -f "1.png" ]; then cp 1.png www/1.png; fi
           if [ -d "images" ]; then cp -r images www/images; fi
           if [ -d "sounds" ]; then cp -r sounds www/sounds; fi
 
