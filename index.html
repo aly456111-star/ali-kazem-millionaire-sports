@@ -101,6 +101,7 @@
       font-size: 11px;
     }
 
+    /* ==================== الشاشة 1: الافتتاحية ==================== */
     #screen-splash {
       background:
         radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
@@ -138,6 +139,7 @@
       color: #cbd5e1;
     }
 
+    /* ==================== الشاشة 2: الرئيسية ==================== */
     #screen-home {
       flex-direction: column;
       justify-content: space-between;
@@ -265,6 +267,7 @@
       padding: 0 4px;
     }
 
+    /* ==================== الشاشة 3: شاشة اللعب ==================== */
     #screen-game {
       flex-direction: row;
       direction: ltr;
@@ -725,81 +728,52 @@
       { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
-    /* ==================== نظام الموسيقى حسب حالة اللعبة ==================== */
+    /* ==================== نظام الموسيقى (2.mp3 إلى 6.mp3) ==================== */
     let soundEnabled = true;
-    let currentMusicKey = null;
+    let activeAudioKey = null;
 
-    function createTrack(sources, loop = false) {
-      const audio = new Audio();
-      audio.loop = loop;
-      audio.preload = "auto";
-      let idx = 0;
-
-      function tryLoad() {
-        if (idx >= sources.length) return;
-        audio.src = encodeURI(sources[idx]);
-      }
-
-      audio.addEventListener("error", () => {
-        idx += 1;
-        if (idx < sources.length) {
-          tryLoad();
-          if (currentMusicKey && tracks[currentMusicKey] === audio && soundEnabled) {
-            audio.play().catch(() => {});
-          }
-        }
-      });
-
-      tryLoad();
-      return audio;
+    function buildAudio(fileName, loop = true) {
+      const a = new Audio();
+      a.src = `./${fileName}`;
+      a.loop = loop;
+      a.preload = "auto";
+      return a;
     }
 
-    const tracks = {
-      splashHome: createTrack([
-        "./sounds/splash-home.mp3",
-        "./مقدمة من سيربح المليون mp3.2"
-      ], true),
-      questions: createTrack([
-        "./sounds/questions.mp3",
-        "./موسيقى للمسابقات.mp3",
-        "./موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"
-      ], true),
-      phone: createTrack([
-        "./sounds/phone.mp3",
-        "./اللاعب-العراقي-يونس-محمود-2026-03-12-12-19-سفاح-اسيا-العراقي.mp3"
-      ], false),
-      audience: createTrack([
-        "./sounds/audience.mp3",
-        "./موسيقى تصويت الجمهور ببرنامج من سيربح المليون Music public vote for the program earn_ millions.mp3"
-      ], true),
-      correct: createTrack([
-        "./sounds/correct.mp3",
-        "./موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"
-      ], false),
-      wrong: createTrack([
-        "./sounds/wrong.mp3",
-        "./مقدمة من سيربح المليون mp3.2"
-      ], false)
+    const audioMap = {
+      m2: buildAudio("2.mp3", true),
+      m3: buildAudio("3.mp3", true),
+      m4: buildAudio("4.mp3", true),
+      m5: buildAudio("5.mp3", true),
+      m6: buildAudio("6.mp3", true)
     };
 
     function stopAllMusic() {
-      Object.values(tracks).forEach(audio => {
-        audio.pause();
-        audio.currentTime = 0;
+      Object.values(audioMap).forEach(a => {
+        a.pause();
+        a.currentTime = 0;
       });
     }
 
-    function playMusic(key) {
-      currentMusicKey = key;
+    function playAudioKey(key) {
+      activeAudioKey = key;
       stopAllMusic();
-      if (!soundEnabled || !tracks[key]) return;
-      tracks[key].play().catch(() => {});
+      if (!soundEnabled || !audioMap[key]) return;
+      audioMap[key].play().catch(() => {});
     }
 
-    function unlockAudioOnFirstTouch() {
+    function getQuestionMusicKey(index) {
+      return index < 4 ? "m3" : "m4";
+    }
+
+    function playCurrentQuestionMusic() {
+      playAudioKey(getQuestionMusicKey(qIndex));
+    }
+
+    function unlockAudioOnTouch() {
       const unlock = () => {
-        if (soundEnabled && currentMusicKey && tracks[currentMusicKey]) {
-          tracks[currentMusicKey].play().catch(() => {});
+        if (soundEnabled && activeAudioKey && audioMap[activeAudioKey]) {
+          audioMap[activeAudioKey].play().catch(() => {});
         }
         document.removeEventListener("touchstart", unlock);
         document.removeEventListener("click", unlock);
@@ -807,7 +781,7 @@
       document.addEventListener("touchstart", unlock, { passive: true });
       document.addEventListener("click", unlock, { passive: true });
     }
-    unlockAudioOnFirstTouch();
+    unlockAudioOnTouch();
 
     function speakText(text, onDone) {
       if (!soundEnabled || !("speechSynthesis" in window)) {
@@ -863,7 +837,7 @@
 
       if (id === "screen-splash" || id === "screen-home") {
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        playMusic("splashHome");
+        playAudioKey("m2");
       }
     }
 
@@ -944,7 +918,7 @@
     function renderCurrentQuestion() {
       clearRevealTimers();
       answerLocked = false;
-      playMusic("questions");
+      playCurrentQuestionMusic();
 
       const curQ = roundQuestions[qIndex];
       const ordinal = QUESTION_ORDINALS_AR[qIndex] || `${qIndex + 1}`;
@@ -1012,7 +986,6 @@
         btn.classList.remove("selecting");
         if (chosen === curQ.ans) {
           btn.classList.add("correct");
-          playMusic("correct");
           totalEarnings += PRIZES_15[qIndex];
           document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
 
@@ -1023,11 +996,10 @@
               qIndex++;
               renderCurrentQuestion();
             }
-          }, 1400);
+          }, 1000);
         } else {
           btn.classList.add("wrong");
           if (correctBtn) correctBtn.classList.add("correct");
-          playMusic("wrong");
           resetPoolOnLossOrExit();
 
           setTimeout(() => {
@@ -1037,9 +1009,9 @@
               `توقفت عند السؤال ${enNum(qIndex + 1)}`,
               () => showScreen("screen-home")
             );
-          }, 1500);
+          }, 1200);
         }
-      }, 750);
+      }, 650);
     }
 
     function startQuiz() {
@@ -1052,7 +1024,7 @@
       renderCurrentQuestion();
     }
 
-    playMusic("splashHome");
+    playAudioKey("m2");
 
     document.getElementById("screen-splash").addEventListener("click", () => {
       showScreen("screen-home");
@@ -1071,7 +1043,7 @@
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       } else {
         btn.textContent = "🔊 الصوت مفعل";
-        if (currentMusicKey) playMusic(currentMusicKey);
+        if (activeAudioKey) playAudioKey(activeAudioKey);
       }
     });
 
@@ -1094,7 +1066,7 @@
       clearRevealTimers();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
-      playMusic("splashHome");
+      playAudioKey("m2");
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
     });
 
@@ -1113,7 +1085,7 @@
 
       const curQ = roundQuestions[qIndex];
       let remainingSec = 25;
-      playMusic("phone");
+      playAudioKey("m6");
 
       function fmtTime(sec) {
         const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -1127,7 +1099,7 @@
          <div id="call-countdown" class="timer-badge">${fmtTime(remainingSec)}</div>`,
         [{ label: "إنهاء الاتصال", cb: null }],
         () => {
-          playMusic("questions");
+          playCurrentQuestionMusic();
         }
       );
 
@@ -1140,7 +1112,7 @@
         }
         if (remainingSec <= 0) {
           clearCallTimer();
-          playMusic("questions");
+          playCurrentQuestionMusic();
           if (badge) {
             badge.textContent = "00:00 — انتهى وقت الاتصال";
           }
@@ -1154,7 +1126,7 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const curQ = roundQuestions[qIndex];
-      playMusic("audience");
+      playAudioKey("m5");
 
       const pcts = [10, 12, 15, 18];
       const baseMain = 62;
@@ -1183,7 +1155,7 @@
          <div>أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong></div>`,
         [{ label: "متابعة", cb: null }],
         () => {
-          playMusic("questions");
+          playCurrentQuestionMusic();
         }
       );
     });
