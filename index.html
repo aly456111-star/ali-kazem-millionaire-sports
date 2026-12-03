@@ -1271,6 +1271,8 @@
     let isStartingIntro = false;
     let introTimer = null;
     let lifelineTimer = null;
+    let swapIntroTimer = null;
+    let swapButtonRevealedAtQ5 = false;
     let friendAnswerRevealTimer = null;
     let revealTimers = [];
     let callTimerInterval = null;
@@ -1394,10 +1396,15 @@
         b.classList.remove("used-lifeline");
       });
       swapUsed = false;
+      swapButtonRevealedAtQ5 = false;
       lifelineBusy = false;
       if (lifelineTimer) {
         clearTimeout(lifelineTimer);
         lifelineTimer = null;
+      }
+      if (swapIntroTimer) {
+        clearTimeout(swapIntroTimer);
+        swapIntroTimer = null;
       }
       if (friendAnswerRevealTimer) {
         clearTimeout(friendAnswerRevealTimer);
@@ -1406,15 +1413,6 @@
       const swapBtn = document.getElementById("life-swap");
       swapBtn.disabled = false;
       swapBtn.classList.remove("used-lifeline", "visible");
-    }
-
-    function updateSwapButtonVisibility() {
-      const swapBtn = document.getElementById("life-swap");
-      if (qIndex >= 4) {
-        swapBtn.classList.add("visible");
-      } else {
-        swapBtn.classList.remove("visible");
-      }
     }
 
     function clearCallTimer() {
@@ -1491,10 +1489,9 @@
       }
     }
 
-    function renderCurrentQuestion() {
+    function showQuestionAndOptionsNow() {
       clearRevealTimers();
       answerLocked = false;
-      updateSwapButtonVisibility();
       playCurrentQuestionMusic();
 
       const curQ = roundQuestions[qIndex];
@@ -1521,6 +1518,43 @@
         }, 450 * (pos + 1));
         revealTimers.push(timer);
       });
+    }
+
+    function renderCurrentQuestion() {
+      clearRevealTimers();
+      if (swapIntroTimer) {
+        clearTimeout(swapIntroTimer);
+        swapIntroTimer = null;
+      }
+
+      const swapBtn = document.getElementById("life-swap");
+      if (qIndex >= 4) {
+        swapBtn.classList.add("visible");
+      } else {
+        swapBtn.classList.remove("visible");
+      }
+
+      if (qIndex === 4 && !swapButtonRevealedAtQ5) {
+        swapButtonRevealedAtQ5 = true;
+        answerLocked = true;
+        lifelineBusy = true;
+        document.getElementById("q-main-text").textContent = "...";
+        document.getElementById("options-board").innerHTML = "";
+        renderLadder();
+
+        playAudioKey("m18", true);
+
+        swapIntroTimer = setTimeout(() => {
+          swapIntroTimer = null;
+          audioMap.m18.pause();
+          audioMap.m18.currentTime = 0;
+          lifelineBusy = false;
+          showQuestionAndOptionsNow();
+        }, 7000);
+        return;
+      }
+
+      showQuestionAndOptionsNow();
     }
 
     function getSuspenseDelayForStep(index) {
@@ -1844,27 +1878,14 @@
       }, 7000);
     });
 
-    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ فقط + صوت 18.mp3 لمدة 7 ثوانٍ ==================== */
+    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ فقط واستبدال السؤال ==================== */
     document.getElementById("life-swap").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || swapUsed || qIndex < 4) return;
       swapUsed = true;
-      lifelineBusy = true;
-      clearRevealTimers();
-
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
-
-      playAudioKey("m18", true);
-
-      lifelineTimer = setTimeout(() => {
-        lifelineTimer = null;
-        audioMap.m18.pause();
-        audioMap.m18.currentTime = 0;
-
-        roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
-        lifelineBusy = false;
-        renderCurrentQuestion();
-      }, 7000);
+      roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
+      renderCurrentQuestion();
     });
 
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
