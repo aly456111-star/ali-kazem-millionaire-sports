@@ -505,6 +505,32 @@
       text-align: center;
     }
 
+    .dialog-box.champion-box {
+      background: radial-gradient(circle at 50% 15%, rgba(250, 204, 21, 0.25), rgba(8, 23, 56, 0.96) 65%);
+      border: 2px solid #fde047;
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.35);
+    }
+
+    .champion-banner {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+      margin-bottom: 6px;
+    }
+
+    .champion-prize {
+      font-size: 28px;
+      font-weight: 900;
+      color: #4ade80;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #fde047;
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin: 8px 0 10px;
+      letter-spacing: 0.5px;
+    }
+
     .dialog-title {
       font-size: 18px;
       font-weight: 900;
@@ -683,7 +709,7 @@
   </div>
 
   <div id="dialog-backdrop" class="dialog-backdrop">
-    <div class="dialog-box">
+    <div id="dialog-box" class="dialog-box">
       <div id="dialog-title" class="dialog-title">تنبيه</div>
       <div id="dialog-text" class="dialog-text"></div>
       <div id="dialog-actions"></div>
@@ -728,7 +754,7 @@
       { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
-    /* ==================== نظام الموسيقى (2.mp3 إلى 6.mp3) ==================== */
+    /* ==================== نظام الموسيقى المتواصل (2.mp3 إلى 6.mp3) ==================== */
     let soundEnabled = true;
     let activeAudioKey = null;
 
@@ -748,18 +774,36 @@
       m6: buildAudio("6.mp3", true)
     };
 
-    function stopAllMusic() {
-      Object.values(audioMap).forEach(a => {
-        a.pause();
-        a.currentTime = 0;
+    function stopOtherMusic(exceptKey) {
+      Object.entries(audioMap).forEach(([key, audio]) => {
+        if (key !== exceptKey) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
       });
     }
 
-    function playAudioKey(key) {
+    function stopAllMusic() {
+      stopOtherMusic(null);
+    }
+
+    function playAudioKey(key, forceRestart = false) {
+      if (!audioMap[key]) return;
+      const alreadySame = (activeAudioKey === key);
       activeAudioKey = key;
-      stopAllMusic();
-      if (!soundEnabled || !audioMap[key]) return;
-      audioMap[key].play().catch(() => {});
+      stopOtherMusic(key);
+
+      if (!soundEnabled) {
+        audioMap[key].pause();
+        return;
+      }
+
+      if (forceRestart || !alreadySame || audioMap[key].paused || audioMap[key].ended) {
+        if (forceRestart) {
+          audioMap[key].currentTime = 0;
+        }
+        audioMap[key].play().catch(() => {});
+      }
     }
 
     function getQuestionMusicKey(index) {
@@ -767,16 +811,14 @@
     }
 
     function playCurrentQuestionMusic() {
-      playAudioKey(getQuestionMusicKey(qIndex));
+      playAudioKey(getQuestionMusicKey(qIndex), false);
     }
 
     function unlockAudioOnTouch() {
       const unlock = () => {
-        if (soundEnabled && activeAudioKey && audioMap[activeAudioKey]) {
+        if (soundEnabled && activeAudioKey && audioMap[activeAudioKey] && audioMap[activeAudioKey].paused) {
           audioMap[activeAudioKey].play().catch(() => {});
         }
-        document.removeEventListener("touchstart", unlock);
-        document.removeEventListener("click", unlock);
       };
       document.addEventListener("touchstart", unlock, { passive: true });
       document.addEventListener("click", unlock, { passive: true });
@@ -837,11 +879,14 @@
 
       if (id === "screen-splash" || id === "screen-home") {
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        playAudioKey("m2");
+        playAudioKey("m2", false);
       }
     }
 
-    function openDialog(title, htmlText, buttons, onClose) {
+    function openDialog(title, htmlText, buttons, onClose, options = {}) {
+      const box = document.getElementById("dialog-box");
+      box.classList.toggle("champion-box", Boolean(options.champion));
+
       document.getElementById("dialog-title").textContent = title;
       document.getElementById("dialog-text").innerHTML = htmlText;
       const actions = document.getElementById("dialog-actions");
@@ -853,6 +898,7 @@
         btn.addEventListener("click", () => {
           clearCallTimer();
           if (onClose) onClose();
+          box.classList.remove("champion-box");
           document.getElementById("dialog-backdrop").classList.remove("open");
           if (b.cb) b.cb();
         });
@@ -954,6 +1000,28 @@
       usedQuestionIndexes.clear();
     }
 
+    function openChampionWinDialog(millionAmount, onHome) {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+      playAudioKey("m2", true);
+
+      openDialog(
+        "🏆 بطل المليونير الرياضية 🏆",
+        `<div class="champion-banner">ألف ألف مبروك يا ${playerName}!</div>
+         <div>لقد أجبت على جميع الأسئلة الخمسة عشر بنجاح باهر</div>
+         <div class="champion-prize">${enNum(millionAmount)}</div>
+         <table class="summary-table">
+           <tr><td>المتسابق</td><td>${playerName}</td></tr>
+           <tr><td>اللقب</td><td>مليونير الرياضة</td></tr>
+           <tr><td>إجمالي الأرباح</td><td>${enNum(totalEarnings)} ريال</td></tr>
+           <tr><td>التاريخ</td><td>${dateStr}</td></tr>
+         </table>`,
+        [{ label: "العودة للرئيسية", cb: onHome }],
+        null,
+        { champion: true }
+      );
+    }
+
     function openResultSummary(title, amountWon, statusText, onHome) {
       const now = new Date();
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
@@ -986,17 +1054,18 @@
         btn.classList.remove("selecting");
         if (chosen === curQ.ans) {
           btn.classList.add("correct");
-          totalEarnings += PRIZES_15[qIndex];
+          const stepPrize = PRIZES_15[qIndex];
+          totalEarnings += stepPrize;
           document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
 
           setTimeout(() => {
             if (qIndex + 1 >= 15) {
-              openResultSummary("مبروك الفوز بالمليون!", totalEarnings, "أكملت 15 سؤالاً", () => showScreen("screen-home"));
+              openChampionWinDialog(stepPrize, () => showScreen("screen-home"));
             } else {
               qIndex++;
               renderCurrentQuestion();
             }
-          }, 1000);
+          }, 900);
         } else {
           btn.classList.add("wrong");
           if (correctBtn) correctBtn.classList.add("correct");
@@ -1009,7 +1078,7 @@
               `توقفت عند السؤال ${enNum(qIndex + 1)}`,
               () => showScreen("screen-home")
             );
-          }, 1200);
+          }, 1100);
         }
       }, 650);
     }
@@ -1024,7 +1093,7 @@
       renderCurrentQuestion();
     }
 
-    playAudioKey("m2");
+    playAudioKey("m2", false);
 
     document.getElementById("screen-splash").addEventListener("click", () => {
       showScreen("screen-home");
@@ -1043,7 +1112,7 @@
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       } else {
         btn.textContent = "🔊 الصوت مفعل";
-        if (activeAudioKey) playAudioKey(activeAudioKey);
+        if (activeAudioKey) playAudioKey(activeAudioKey, false);
       }
     });
 
@@ -1066,7 +1135,7 @@
       clearRevealTimers();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
-      playAudioKey("m2");
+      playAudioKey("m2", false);
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
     });
 
@@ -1085,7 +1154,7 @@
 
       const curQ = roundQuestions[qIndex];
       let remainingSec = 25;
-      playAudioKey("m6");
+      playAudioKey("m6", true);
 
       function fmtTime(sec) {
         const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -1126,7 +1195,7 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const curQ = roundQuestions[qIndex];
-      playAudioKey("m5");
+      playAudioKey("m5", true);
 
       const pcts = [10, 12, 15, 18];
       const baseMain = 62;
