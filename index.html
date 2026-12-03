@@ -854,6 +854,11 @@
         if (soundEnabled && activeAudioKey && audioMap[activeAudioKey] && audioMap[activeAudioKey].paused) {
           audioMap[activeAudioKey].play().catch(() => {});
         }
+        if (soundEnabled && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.resume();
+          } catch (e) {}
+        }
       };
       document.addEventListener("touchstart", unlock, { passive: true });
       document.addEventListener("click", unlock, { passive: true });
@@ -861,38 +866,77 @@
     unlockAudioOnTouch();
 
     /* ==================== نظام الصوت لقراءة الأسئلة والاختيارات والجواب ==================== */
-    function speakText(text, onDone) {
-      if (!soundEnabled || !("speechSynthesis" in window)) {
+    function forceSpeakArabic(text, onDone) {
+      if (!soundEnabled) {
         if (onDone) onDone();
         return;
       }
+
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "ar-SA";
-        utter.rate = 0.98;
-        utter.pitch = 0.92;
-        if (onDone) {
-          utter.onend = onDone;
-          utter.onerror = onDone;
+        utter.rate = 0.95;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        const arVoice =
+          voices.find(v => v.lang && v.lang.toLowerCase().includes("ar-sa")) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+        if (arVoice) {
+          utter.voice = arVoice;
         }
-        window.speechSynthesis.speak(utter);
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          if (onDone) onDone();
+        };
+
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+
+        setTimeout(() => {
+          try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            finishOnce();
+          }
+        }, 80);
+
+        setTimeout(finishOnce, 9000);
       } catch (e) {
         if (onDone) onDone();
       }
     }
 
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function speakText(text, onDone) {
+      forceSpeakArabic(text, onDone);
+    }
+
     function speakQuestionAndOptions(qObj) {
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
       const ordinal = QUESTION_ORDINALS_AR[qIndex] || `${qIndex + 1}`;
-      const spokenText = `السؤال ${ordinal}: ${qObj.q}. الخيارات: الأول: ${qObj.opts[0]}. الثاني: ${qObj.opts[1]}. الثالث: ${qObj.opts[2]}. الرابع: ${qObj.opts[3]}`;
-      speakText(spokenText);
+      const text = `السؤال ${ordinal}: ${qObj.q}. الخيارات: الأول ${qObj.opts[0]}، الثاني ${qObj.opts[1]}، الثالث ${qObj.opts[2]}، الرابع ${qObj.opts[3]}`;
+      forceSpeakArabic(text);
     }
 
     function speakAnswerText(answerText, isCorrect) {
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
-      const prefix = isCorrect ? "الجواب الصحيح هو:" : "الإجابة الصحيحة هي:";
-      speakText(`${prefix} ${answerText}`);
+      const prefix = isCorrect ? "الجواب الصحيح هو" : "الإجابة الصحيحة هي";
+      forceSpeakArabic(`${prefix} ${answerText}`);
     }
 
     function enNum(n) {
@@ -1243,6 +1287,8 @@
           playCurrentQuestionMusic();
         }
       );
+
+      forceSpeakArabic(`صديق يرشح الإجابة ${curQ.opts[curQ.ans]}`);
 
       clearCallTimer();
       callTimerInterval = setInterval(() => {
