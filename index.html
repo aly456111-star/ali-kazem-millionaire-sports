@@ -50,7 +50,6 @@
       background-size: cover;
     }
 
-    /* الشعار الدائري المنقط */
     .dotted-logo {
       width: 118px;
       height: 118px;
@@ -151,15 +150,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
-    .exit-btn, .earnings-box {
+    .exit-btn, .earnings-box, .sound-toggle-btn {
       background: rgba(8, 16, 38, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #f8fafc;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      padding: 6px 18px;
+      padding: 6px 14px;
       border-radius: 4px;
       cursor: pointer;
     }
@@ -372,7 +372,6 @@
       pointer-events: none !important;
     }
 
-    /* العمود الجانبي على اليمين */
     .game-sidebar {
       width: 28%;
       min-width: 215px;
@@ -412,7 +411,6 @@
       cursor: not-allowed;
     }
 
-    /* صف التحكم بجانب زر الفيديو/الإعلانات: الرئيسية والانسحاب كعلامات فقط */
     .side-actions-row {
       display: flex;
       align-items: center;
@@ -447,7 +445,6 @@
       cursor: pointer;
     }
 
-    /* السلم 15 سؤالاً ظاهراً بالكامل بدون تمرير */
     .ladder-box {
       flex: 1;
       overflow: hidden;
@@ -521,6 +518,18 @@
       margin-bottom: 14px;
     }
 
+    .timer-badge {
+      display: inline-block;
+      margin: 6px 0 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #fde047;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
     .dialog-btn {
       background: #2563eb;
       border: 1px solid #93c5fd;
@@ -554,6 +563,7 @@
       <div class="home-top">
         <button id="btn-exit-home" class="exit-btn">خروج</button>
         <div id="home-total-earnings" class="earnings-box">اجمالي الارباح : 0 ريال</div>
+        <button id="btn-toggle-sound" class="sound-toggle-btn">🔊 الصوت مفعل</button>
       </div>
 
       <div class="home-center">
@@ -663,6 +673,72 @@
       { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
     ];
 
+    /* ==================== نظام الصوت ==================== */
+    let soundEnabled = true;
+
+    function makeAudio(fileName) {
+      const a = new Audio();
+      a.src = `./${encodeURIComponent(fileName)}`;
+      a.preload = "auto";
+      return a;
+    }
+
+    const audioFiles = {
+      intro: makeAudio("مقدمة من سيربح المليون mp3.2"),
+      hostIntro: makeAudio("[جورج قرداحي ]نقدم ......هداء. mp3"),
+      bgMusic: makeAudio("موسيقى من سيربح المليون - موسيقى اسطوريه.mp3"),
+      phoneYounes: makeAudio("اللاعب-العراقي-يونس-محمود-2026-03-12-12-19-سفاح-اسيا-العراقي.mp3"),
+      audience: makeAudio("موسيقى تصويت الجمهور ببرنامج من سيربح المليون Music public vote for the program earn_ millions.mp3")
+    };
+
+    audioFiles.intro.loop = true;
+    audioFiles.bgMusic.loop = true;
+    audioFiles.phoneYounes.loop = true;
+    audioFiles.audience.loop = true;
+
+    function stopAllEffects() {
+      ["hostIntro", "phoneYounes", "audience"].forEach(key => {
+        const a = audioFiles[key];
+        a.pause();
+        a.currentTime = 0;
+      });
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function playLoopTrack(key) {
+      if (!soundEnabled) return;
+      ["intro", "bgMusic", "phoneYounes", "audience"].forEach(k => {
+        if (k !== key) {
+          audioFiles[k].pause();
+          audioFiles[k].currentTime = 0;
+        }
+      });
+      const track = audioFiles[key];
+      track.play().catch(() => {});
+    }
+
+    function playOneShot(key) {
+      if (!soundEnabled) return;
+      const track = audioFiles[key];
+      track.currentTime = 0;
+      track.play().catch(() => {});
+    }
+
+    function speakQuestionAndOptions(qObj) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const spokenText = `السؤال: ${qObj.q}. الخيارات: الأول: ${qObj.opts[0]}. الثاني: ${qObj.opts[1]}. الثالث: ${qObj.opts[2]}. الرابع: ${qObj.opts[3]}`;
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        utter.lang = "ar-SA";
+        utter.rate = 0.98;
+        utter.pitch = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
     function enNum(n) {
       return Number(n).toLocaleString("en-US");
     }
@@ -674,13 +750,28 @@
     let qIndex = 0;
     let answerLocked = false;
     let revealTimers = [];
+    let callTimerInterval = null;
+
+    function clearCallTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
+
+      if (id === "screen-splash" || id === "screen-home") {
+        stopAllEffects();
+        playLoopTrack("intro");
+      } else if (id === "screen-game") {
+        playLoopTrack("bgMusic");
+      }
     }
 
-    function openDialog(title, htmlText, buttons) {
+    function openDialog(title, htmlText, buttons, onClose) {
       document.getElementById("dialog-title").textContent = title;
       document.getElementById("dialog-text").innerHTML = htmlText;
       const actions = document.getElementById("dialog-actions");
@@ -690,6 +781,8 @@
         btn.className = "dialog-btn";
         btn.textContent = b.label;
         btn.addEventListener("click", () => {
+          clearCallTimer();
+          if (onClose) onClose();
           document.getElementById("dialog-backdrop").classList.remove("open");
           if (b.cb) b.cb();
         });
@@ -773,6 +866,7 @@
       });
 
       renderLadder();
+      speakQuestionAndOptions(curQ);
 
       buttons.forEach((btn, pos) => {
         const timer = setTimeout(() => {
@@ -836,15 +930,34 @@
       document.getElementById("life-phone").disabled = false;
       document.getElementById("life-audience").disabled = false;
       showScreen("screen-game");
+      playOneShot("hostIntro");
       renderCurrentQuestion();
     }
 
     document.getElementById("screen-splash").addEventListener("click", () => {
+      playLoopTrack("intro");
       showScreen("screen-home");
     });
 
     document.getElementById("btn-exit-home").addEventListener("click", () => {
       showScreen("screen-splash");
+    });
+
+    document.getElementById("btn-toggle-sound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("btn-toggle-sound");
+      if (!soundEnabled) {
+        btn.textContent = "🔇 الصوت مكتوم";
+        Object.values(audioFiles).forEach(a => a.pause());
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } else {
+        btn.textContent = "🔊 الصوت مفعل";
+        if (document.getElementById("screen-game").classList.contains("active")) {
+          playLoopTrack("bgMusic");
+        } else {
+          playLoopTrack("intro");
+        }
+      }
     });
 
     document.getElementById("btn-edit-name").addEventListener("click", () => {
@@ -882,18 +995,56 @@
       if (answerLocked) return;
       document.getElementById("life-phone").disabled = true;
       const curQ = roundQuestions[qIndex];
-      openDialog("📞 الاتصال بصديق", `الصديق يرشح الإجابة: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`, [
-        { label: "حسناً", cb: null }
-      ]);
+      let remainingSec = 25;
+
+      playLoopTrack("phoneYounes");
+
+      function fmtTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      openDialog(
+        "📞 الاتصال بيونس محمود",
+        `<div>يونس محمود يرشح الإجابة: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong></div>
+         <div id="call-countdown" class="timer-badge">${fmtTime(remainingSec)}</div>`,
+        [{ label: "إنهاء الاتصال", cb: null }],
+        () => {
+          playLoopTrack("bgMusic");
+        }
+      );
+
+      clearCallTimer();
+      callTimerInterval = setInterval(() => {
+        remainingSec--;
+        const badge = document.getElementById("call-countdown");
+        if (badge && remainingSec >= 0) {
+          badge.textContent = fmtTime(remainingSec);
+        }
+        if (remainingSec <= 0) {
+          clearCallTimer();
+          playLoopTrack("bgMusic");
+          if (badge) {
+            badge.textContent = "00:00 — انتهى وقت الاتصال";
+          }
+        }
+      }, 1000);
     });
 
     document.getElementById("life-audience").addEventListener("click", () => {
       if (answerLocked) return;
       document.getElementById("life-audience").disabled = true;
       const curQ = roundQuestions[qIndex];
-      openDialog("👥 رأي الجمهور", `أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`, [
-        { label: "متابعة", cb: null }
-      ]);
+      playLoopTrack("audience");
+      openDialog(
+        "👥 رأي الجمهور",
+        `أغلبية الجمهور تختار: <strong>${enNum(curQ.ans + 1)}- ${curQ.opts[curQ.ans]}</strong>`,
+        [{ label: "متابعة", cb: null }],
+        () => {
+          playLoopTrack("bgMusic");
+        }
+      );
     });
 
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
