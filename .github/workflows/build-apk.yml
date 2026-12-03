@@ -82,9 +82,15 @@ jobs:
                   for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                       target = os.path.join(out_dir, name)
                       if pillow_ok:
+                          size = 512
+                          safe_max = int(size * 0.70)
+                          canvas = Image.new("RGBA", (size, size), (8, 14, 34, 255))
                           im = Image.open(icon_source).convert("RGBA")
-                          im = im.resize((512, 512), Image.Resampling.LANCZOS)
-                          im.save(target, format="PNG")
+                          im.thumbnail((safe_max, safe_max), Image.Resampling.LANCZOS)
+                          x = (size - im.width) // 2
+                          y = (size - im.height) // 2
+                          canvas.paste(im, (x, y), im)
+                          canvas.save(target, format="PNG")
                       else:
                           shutil.copyfile(icon_source, target)
 
