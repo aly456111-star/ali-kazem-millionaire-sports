@@ -57,29 +57,23 @@ jobs:
           import glob
           import os
           import shutil
-          import subprocess
 
           icon_source = "77.png" if os.path.exists("77.png") else ("1.png" if os.path.exists("1.png") else None)
           if icon_source:
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
+              folders = [
+                  "mipmap-mdpi",
+                  "mipmap-hdpi",
+                  "mipmap-xhdpi",
+                  "mipmap-xxhdpi",
+                  "mipmap-xxxhdpi",
+              ]
               res_root = "android/app/src/main/res"
-              for folder, px in sizes.items():
+              for folder in folders:
                   out_dir = os.path.join(res_root, folder)
                   os.makedirs(out_dir, exist_ok=True)
                   for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                       target = os.path.join(out_dir, name)
-                      subprocess.run(
-                          ["convert", icon_source, "-resize", f"{px}x{px}!", target],
-                          check=False
-                      )
-                      if not os.path.exists(target):
-                          shutil.copyfile(icon_source, target)
+                      shutil.copyfile(icon_source, target)
 
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
