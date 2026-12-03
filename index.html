@@ -214,9 +214,9 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(6, 10, 24, 0.55);
-      padding: 6px 14px 4px;
-      border-radius: 10px;
+      background: rgba(6, 10, 24, 0.62);
+      padding: 7px 16px 5px;
+      border-radius: 12px;
     }
 
     .home-bottom-title {
@@ -229,7 +229,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
@@ -238,23 +238,30 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       color: #f8fafc;
       font-size: 11px;
       font-weight: 800;
     }
 
     .app-circle-icon {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       border: 2px solid #93c5fd;
       background: radial-gradient(circle at 30% 25%, #2563eb, #081534);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      font-weight: 900;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    .app-circle-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .home-footer-note {
@@ -653,19 +660,27 @@
         <div class="home-bottom-title">العابنا وبرامجنا الاخرى</div>
         <div class="apps-row">
           <a class="app-circle-link" href="https://alikazem2077-dev.github.io/ali-store/" target="_blank" rel="noopener">
-            <div class="app-circle-icon">LIVE</div>
+            <div class="app-circle-icon">
+              <img src="./22.png" alt="Ali Kazem Live" />
+            </div>
             <span>Ali Kazem Live</span>
           </a>
           <a class="app-circle-link" href="https://alikazem2077-dev.github.io/ali-store/" target="_blank" rel="noopener">
-            <div class="app-circle-icon">🛒</div>
+            <div class="app-circle-icon">
+              <img src="./555.png" alt="متجر علي كاظم" />
+            </div>
             <span>متجر علي كاظم</span>
           </a>
           <a class="app-circle-link" href="https://www.tiktok.com/@ali.kazem70" target="_blank" rel="noopener">
-            <div class="app-circle-icon">♪</div>
+            <div class="app-circle-icon">
+              <img src="./tiktok.png" alt="تيك توك" />
+            </div>
             <span>تيك توك</span>
           </a>
           <a class="app-circle-link" href="https://t.me/Alikazem200" target="_blank" rel="noopener">
-            <div class="app-circle-icon">✈</div>
+            <div class="app-circle-icon">
+              <img src="./telegram.png" alt="تليجرام" />
+            </div>
             <span>تليجرام</span>
           </a>
         </div>
@@ -731,27 +746,47 @@
       "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر"
     ];
 
-    const SPORTS_QUESTIONS = [
-      { level: 1, q: "أي منتخب توج بكأس العالم 2022 في قطر؟", opts: ["الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"], ans: 0 },
-      { level: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11", "10", "9", "12"], ans: 0 },
-      { level: 1, q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
-      { level: 1, q: "ما لون البطاقة التي تعني الطرد المباشر في كرة القدم؟", opts: ["الحمراء", "الصفراء", "الخضراء", "الزرقاء"], ans: 0 },
-      { level: 1, q: "كم عدد الأشواط الإضافية في مباريات خروج المغلوب عند التعادل؟", opts: ["2", "1", "3", "4"], ans: 0 },
-      { level: 1, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
-      { level: 1, q: "في أي رياضة يُستخدم المضرب والريشة الطائرة؟", opts: ["الريشة الطائرة", "التنس", "الإسكواش", "الجولف"], ans: 0 },
-      { level: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
-      { level: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5", "4", "3", "6"], ans: 0 },
-      { level: 2, q: "أي دولة استضافت كأس العالم 2018؟", opts: ["روسيا", "قطر", "البرازيل", "ألمانيا"], ans: 0 },
-      { level: 2, q: "ما هو النادي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟", opts: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول"], ans: 0 },
-      { level: 2, q: "كم عدد اللاعبين في فريق كرة السلة داخل الملعب؟", opts: ["5", "6", "7", "4"], ans: 0 },
-      { level: 2, q: "في أي مدينة تقام بطولة ويمبلدون للتنس؟", opts: ["لندن", "باريس", "نيويورك", "ملبورن"], ans: 0 },
-      { level: 3, q: "من هو هداف كأس العالم التاريخي عبر جميع النسخ؟", opts: ["ميروسلاف كلوزه", "رونالدو نازاريو", "بيليه", "غاري لينيكر"], ans: 0 },
-      { level: 3, q: "في أي عام تأسس نادي ريال مدريد رسمياً؟", opts: ["1902", "1899", "1905", "1910"], ans: 0 },
-      { level: 3, q: "أي منتخب توج بأول نسخة من كأس العالم عام 1930؟", opts: ["الأوروغواي", "الأرجنتين", "إيطاليا", "البرازيل"], ans: 0 },
-      { level: 3, q: "من فاز بجائزة الكرة الذهبية لعام 2023؟", opts: ["ليونيل ميسي", "إيرلينغ هالاند", "كيليان مبابي", "كيفن دي بروين"], ans: 0 },
-      { level: 3, q: "كم عدد الميداليات الذهبية الأولمبية التي حققها مايكل فيلبس؟", opts: ["23", "18", "15", "20"], ans: 0 },
-      { level: 3, q: "أي منتخب فاز بكأس الأمم الأوروبية يورو 2020؟", opts: ["إيطاليا", "إنجلترا", "إسبانيا", "البرتغال"], ans: 0 },
-      { level: 3, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 }
+    /* ==================== بنك الأسئلة المتدرج (1-4 سهل، 5-9 متوسط، 10-15 صعب جداً) ==================== */
+    const QUESTIONS_BANK = [
+      /* --- مستوى 1: أسئلة 1 إلى 4 (سهلة) --- */
+      { tier: 1, q: "أي منتخب توج بكأس العالم 2022 في قطر؟", opts: ["الأرجنتين", "فرنسا", "البرازيل", "كرواتيا"], ans: 0 },
+      { tier: 1, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", opts: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], ans: 0 },
+      { tier: 1, q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
+      { tier: 1, q: "ما لون البطاقة التي تعني الطرد المباشر في كرة القدم؟", opts: ["الحمراء", "الصفراء", "الخضراء", "الزرقاء"], ans: 0 },
+      { tier: 1, q: "أي منتخب توج بلقب كأس آسيا 2007؟", opts: ["العراق", "السعودية", "اليابان", "إيران"], ans: 0 },
+      { tier: 1, q: "كم عدد اللاعبين في فريق كرة السلة داخل الملعب؟", opts: ["5 لاعبين", "6 لاعبين", "7 لاعبين", "4 لاعبين"], ans: 0 },
+      { tier: 1, q: "ما هو النادي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟", opts: ["ريال مدريد", "ميلان", "بايرن ميونخ", "ليفربول"], ans: 0 },
+      { tier: 1, q: "في أي رياضة يُستخدم المضرب والريشة الطائرة؟", opts: ["الريشة الطائرة", "التنس", "الإسكواش", "الجولف"], ans: 0 },
+      { tier: 1, q: "كم عدد الأشواط الإضافية في مباريات خروج المغلوب عند التعادل؟", opts: ["شوطان", "شوط واحد", "3 أشواط", "4 أشواط"], ans: 0 },
+      { tier: 1, q: "ما اسم الملعب التاريخي لنادي برشلونة؟", opts: ["كامب نو", "سانتياغو برنابيو", "سان سيرو", "أنفيلد"], ans: 0 },
+
+      /* --- مستوى 2: أسئلة 5 إلى 9 (متوسطة إلى صعبة) --- */
+      { tier: 2, q: "من أكثر لاعب تسجيلاً للأهداف في تاريخ دوري أبطال أوروبا؟", opts: ["كريستيانو رونالدو", "ليونيل ميسي", "روبرت ليفاندوفسكي", "كريم بنزيما"], ans: 0 },
+      { tier: 2, q: "كم مرة فاز منتخب البرازيل بكأس العالم حتى 2022؟", opts: ["5 مرات", "4 مرات", "3 مرات", "6 مرات"], ans: 0 },
+      { tier: 2, q: "أي دولة استضافت كأس العالم 2018؟", opts: ["روسيا", "قطر", "البرازيل", "ألمانيا"], ans: 0 },
+      { tier: 2, q: "في أي مدينة تقام بطولة ويمبلدون للتنس؟", opts: ["لندن", "باريس", "نيويورك", "ملبورن"], ans: 0 },
+      { tier: 2, q: "من هو هداف كأس العالم التاريخي عبر جميع النسخ؟", opts: ["ميروسلاف كلوزه", "رونالدو نازاريو", "بيليه", "غاري لينيكر"], ans: 0 },
+      { tier: 2, q: "أي منتخب توج بأول نسخة من كأس العالم عام 1930؟", opts: ["الأوروغواي", "الأرجنتين", "إيطاليا", "البرازيل"], ans: 0 },
+      { tier: 2, q: "أي منتخب فاز بكأس الأمم الأوروبية يورو 2020؟", opts: ["إيطاليا", "إنجلترا", "إسبانيا", "البرتغال"], ans: 0 },
+      { tier: 2, q: "كم عدد الميداليات الذهبية الأولمبية التي حققها مايكل فيلبس؟", opts: ["23 ميدالية", "18 ميدالية", "15 ميدالية", "20 ميدالية"], ans: 0 },
+      { tier: 2, q: "من فاز بجائزة الكرة الذهبية لعام 2023؟", opts: ["ليونيل ميسي", "إيرلينغ هالاند", "كيليان مبابي", "كيفن دي بروين"], ans: 0 },
+      { tier: 2, q: "ما هو النادي الذي حقق السداسية التاريخية عام 2009؟", opts: ["برشلونة", "بايرن ميونخ", "مانشستر سيتي", "إنتر ميلان"], ans: 0 },
+
+      /* --- مستوى 3: أسئلة 10 إلى 15 (صعبة جداً ومفصلة) --- */
+      { tier: 3, q: "في أي عام تأسس نادي ريال مدريد رسمياً؟", opts: ["1902", "1899", "1905", "1910"], ans: 0 },
+      { tier: 3, q: "من سجل هدف الفوز للعراق في نهائي كأس آسيا 2007 أمام السعودية؟", opts: ["يونس محمود", "نشأت أكرم", "هوار ملا محمد", "مهدي كريم"], ans: 0 },
+      { tier: 3, q: "كم عدد الأهداف التي سجلها جوست فونتين في نسخة واحدة من كأس العالم عام 1958؟", opts: ["13 هدفاً", "10 أهداف", "11 هدفاً", "12 هدفاً"], ans: 0 },
+      { tier: 3, q: "أي لاعب سجل أسرع هاتريك في تاريخ الدوري الإنجليزي الممتاز؟", opts: ["ساديو ماني", "روبي فاولر", "سيرجيو أغويرو", "آلان شيرر"], ans: 0 },
+      { tier: 3, q: "في أي مدينة أقيمت دورة الألعاب الأولمبية الصيفية عام 1992؟", opts: ["برشلونة", "سيول", "أتلانتا", "موسكو"], ans: 0 },
+      { tier: 3, q: "من هو المدرب الذي قاد إنتر ميلان لتحقيق الثلاثية عام 2010؟", opts: ["جوزيه مورينيو", "روبرتو مانشيني", "رافاييل بينيتيز", "كارلو أنشيلوتي"], ans: 0 },
+      { tier: 3, q: "ما هو أسرع هدف في تاريخ نهائيات كأس العالم؟", opts: ["هاكان شوكور", "كلينت ديمبسي", "إرنست ليهنر", "براين روبسون"], ans: 0 },
+      { tier: 3, q: "كم عدد النسخ التي فاز فيها منتخب إسبانيا بكأس الأمم الأوروبية حتى 2024؟", opts: ["4 نسخ", "3 نسخ", "نسختان", "5 نسخ"], ans: 0 },
+      { tier: 3, q: "من هو اللاعب الوحيد الذي توج بكأس العالم لاعباً ومدرباً؟", opts: ["فرانتس بيكنباور", "ديدييه ديشامب", "ماريو زاغالو", "يوهان كرويف"], ans: 0 },
+      { tier: 3, q: "في أي عام أقيمت أول بطولة لكأس العالم للأندية؟", opts: ["2000", "1998", "2002", "2005"], ans: 0 },
+      { tier: 3, q: "من هو أكثر لاعب مشاركة في تاريخ مباريات كأس العالم؟", opts: ["ليونيل ميسي", "لوثار ماتيوس", "كريستيانو رونالدو", "باولو مالديني"], ans: 0 },
+      { tier: 3, q: "أي نادي فاز بأول لقب لدوري أبطال أوروبا بمسماه الحديث عام 1993؟", opts: ["أولمبيك مارسيليا", "أياكس أمستردام", "ميلان", "يوفنتوس"], ans: 0 },
+      { tier: 3, q: "كم عدد الأهداف الدولية التي سجلها علي دائي في مسيرته مع منتخب إيران؟", opts: ["108 أهداف", "109 أهداف", "98 هدفاً", "112 هدفاً"], ans: 0 },
+      { tier: 3, q: "من هو اللاعب الذي سجل في 5 نسخ متتالية من كأس العالم؟", opts: ["كريستيانو رونالدو", "بيليه", "ميروسلاف كلوزه", "غونزالو هيغواين"], ans: 0 }
     ];
 
     /* ==================== نظام الموسيقى المتواصل (2.mp3 إلى 6.mp3) ==================== */
@@ -859,12 +894,70 @@
 
     let playerName = "Ali";
     let totalEarnings = 0;
-    let usedQuestionIndexes = new Set();
     let roundQuestions = [];
     let qIndex = 0;
     let answerLocked = false;
     let revealTimers = [];
     let callTimerInterval = null;
+
+    /* ==================== إدارة الأسئلة غير المكررة عبر المحاولات ==================== */
+    const STORAGE_USED_KEY = "ali_kazem_used_questions_v1";
+
+    function loadUsedSet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USED_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveUsedSet(setObj) {
+      try {
+        localStorage.setItem(STORAGE_USED_KEY, JSON.stringify([...setObj]));
+      } catch (e) {}
+    }
+
+    let globalUsedQuestions = loadUsedSet();
+
+    function pickFromTier(tier, count, usedSet) {
+      const poolAll = QUESTIONS_BANK
+        .map((item, idx) => ({ item, idx }))
+        .filter(entry => entry.item.tier === tier);
+
+      let fresh = poolAll.filter(entry => !usedSet.has(entry.idx));
+      if (fresh.length < count) {
+        poolAll.forEach(entry => usedSet.delete(entry.idx));
+        fresh = [...poolAll];
+      }
+
+      const chosen = shuffle(fresh).slice(0, count);
+      chosen.forEach(entry => usedSet.add(entry.idx));
+      return chosen;
+    }
+
+    function buildRound15() {
+      // أسئلة 1-4 (4 أسئلة من المستوى السهل)
+      // أسئلة 5-9 (5 أسئلة من المستوى المتوسط/الصعب)
+      // أسئلة 10-15 (6 أسئلة صعبة جداً)
+      const part1 = pickFromTier(1, 4, globalUsedQuestions);
+      const part2 = pickFromTier(2, 5, globalUsedQuestions);
+      const part3 = pickFromTier(3, 6, globalUsedQuestions);
+
+      saveUsedSet(globalUsedQuestions);
+
+      const combined = [...part1, ...part2, ...part3];
+      return combined.map(entry => {
+        const mapped = entry.item.opts.map((txt, i) => ({ txt, ok: i === entry.item.ans }));
+        const mixed = shuffle(mapped);
+        return {
+          q: entry.item.q,
+          opts: mixed.map(m => m.txt),
+          ans: mixed.findIndex(m => m.ok)
+        };
+      });
+    }
 
     function clearCallTimer() {
       if (callTimerInterval) {
@@ -914,30 +1007,6 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
-    }
-
-    function pickUniqueQuestions15() {
-      let available = SPORTS_QUESTIONS
-        .map((item, idx) => ({ item, idx }))
-        .filter(entry => !usedQuestionIndexes.has(entry.idx));
-
-      if (available.length < 15) {
-        usedQuestionIndexes.clear();
-        available = SPORTS_QUESTIONS.map((item, idx) => ({ item, idx }));
-      }
-
-      const selected = shuffle(available).slice(0, 15);
-      selected.forEach(entry => usedQuestionIndexes.add(entry.idx));
-
-      return selected.map(entry => {
-        const mapped = entry.item.opts.map((txt, i) => ({ txt, ok: i === entry.item.ans }));
-        const mixed = shuffle(mapped);
-        return {
-          q: entry.item.q,
-          opts: mixed.map(m => m.txt),
-          ans: mixed.findIndex(m => m.ok)
-        };
-      });
     }
 
     function clearRevealTimers() {
@@ -994,10 +1063,6 @@
         }, 450 * (pos + 1));
         revealTimers.push(timer);
       });
-    }
-
-    function resetPoolOnLossOrExit() {
-      usedQuestionIndexes.clear();
     }
 
     function openChampionWinDialog(millionAmount, onHome) {
@@ -1069,7 +1134,6 @@
         } else {
           btn.classList.add("wrong");
           if (correctBtn) correctBtn.classList.add("correct");
-          resetPoolOnLossOrExit();
 
           setTimeout(() => {
             openResultSummary(
@@ -1085,7 +1149,7 @@
 
     function startQuiz() {
       qIndex = 0;
-      roundQuestions = pickUniqueQuestions15();
+      roundQuestions = buildRound15();
       document.getElementById("life-5050").disabled = false;
       document.getElementById("life-phone").disabled = false;
       document.getElementById("life-audience").disabled = false;
