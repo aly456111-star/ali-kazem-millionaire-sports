@@ -1714,7 +1714,7 @@
       }, 5000);
     });
 
-    /* ==================== الاتصال بصديق -> صوت 11.mp3 لمدة 20 ثانية ثم إظهار جواب الاتصال بعدّاد 30 ثانية ==================== */
+    /* ==================== الاتصال بصديق -> صوت 11.mp3 لمدة 19 ثانية بدون نافذة انتظار ثم إظهار جواب الاتصال ==================== */
     document.getElementById("life-phone").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-phone");
@@ -1723,7 +1723,6 @@
       lifelineBusy = true;
 
       const curQ = roundQuestions[qIndex];
-      let waitSec = 20;
       playAudioKey("m11", true);
 
       function fmtTime(sec) {
@@ -1732,32 +1731,10 @@
         return `${m}:${s}`;
       }
 
-      openDialog(
-        "📞 جاري الاتصال بصديق...",
-        `<div>يتم الاتصال الآن بصديق...</div>
-         <div id="call-wait-countdown" class="timer-badge">${fmtTime(waitSec)}</div>`,
-        [],
-        null
-      );
-
-      clearCallTimer();
-      callTimerInterval = setInterval(() => {
-        waitSec--;
-        const badge = document.getElementById("call-wait-countdown");
-        if (badge && waitSec >= 0) {
-          badge.textContent = fmtTime(waitSec);
-        }
-        if (waitSec <= 0) {
-          clearCallTimer();
-        }
-      }, 1000);
-
       lifelineTimer = setTimeout(() => {
         lifelineTimer = null;
-        clearCallTimer();
         audioMap.m11.pause();
         audioMap.m11.currentTime = 0;
-        closeDialogOnly();
 
         let remainingSec = 30;
         playAudioKey("m6", true);
@@ -1789,10 +1766,10 @@
             }
           }
         }, 1000);
-      }, 20000);
+      }, 19000);
     });
 
-    /* ==================== تصويت الجمهور -> صوت 13.mp3 لمدة 7 ثوانٍ ثم إظهار مربع جواب الجمهور ==================== */
+    /* ==================== تصويت الجمهور -> صوت 13.mp3 لمدة 7 ثوانٍ بدون نافذة انتظار ثم إظهار مربع جواب الجمهور ==================== */
     document.getElementById("life-audience").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-audience");
@@ -1803,19 +1780,10 @@
       const curQ = roundQuestions[qIndex];
       playAudioKey("m13", true);
 
-      openDialog(
-        "👥 جاري جمع تصويت الجمهور...",
-        `<div>يرجى الانتظار لحين اكتمال تصويت الجمهور...</div>
-         <div class="timer-badge">00:07</div>`,
-        [],
-        null
-      );
-
       lifelineTimer = setTimeout(() => {
         lifelineTimer = null;
         audioMap.m13.pause();
         audioMap.m13.currentTime = 0;
-        closeDialogOnly();
 
         playAudioKey("m5", true);
 
