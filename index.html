@@ -42,7 +42,6 @@
       display: flex;
     }
 
-    /* خلفية استوديو مضيئة مشابهة للصورة الثالثة والرابعة */
     .studio-bg {
       background:
         radial-gradient(ellipse at 50% 35%, rgba(59, 130, 246, 0.35), rgba(15, 23, 66, 0.72) 58%, rgba(4, 7, 20, 0.92) 100%),
@@ -58,7 +57,6 @@
         linear-gradient(180deg, #101d4a 0%, #1b174d 48%, #070d24 100%);
     }
 
-    /* الشعار الدائري المنقط */
     .dotted-logo {
       width: 116px;
       height: 116px;
@@ -110,7 +108,6 @@
       font-size: 11px;
     }
 
-    /* ==================== الشاشة 1: الافتتاحية ==================== */
     #screen-splash {
       background:
         radial-gradient(circle at 50% 45%, rgba(29, 78, 216, 0.35), transparent 65%),
@@ -148,7 +145,6 @@
       color: #cbd5e1;
     }
 
-    /* ==================== الشاشة 2: الرئيسية ==================== */
     #screen-home {
       flex-direction: column;
       justify-content: space-between;
@@ -161,25 +157,15 @@
       justify-content: space-between;
     }
 
-    .exit-btn {
+    .exit-btn, .earnings-box {
       background: rgba(8, 16, 38, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #f8fafc;
       font-size: 15px;
       font-weight: 800;
-      padding: 6px 20px;
+      padding: 6px 18px;
       border-radius: 4px;
       cursor: pointer;
-    }
-
-    .earnings-box {
-      background: rgba(8, 16, 38, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #f8fafc;
-      font-size: 15px;
-      font-weight: 800;
-      padding: 6px 16px;
-      border-radius: 4px;
     }
 
     .home-center {
@@ -225,11 +211,6 @@
       font-weight: 900;
       cursor: pointer;
       filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.7));
-      transition: transform 0.12s ease;
-    }
-
-    .start-hex-btn:active {
-      transform: scale(0.98);
     }
 
     .home-bottom {
@@ -246,7 +227,6 @@
       font-size: 14px;
       font-weight: 800;
       color: #f1f5f9;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
 
     .apps-row {
@@ -266,7 +246,6 @@
       color: #f8fafc;
       font-size: 11px;
       font-weight: 800;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
     }
 
     .app-circle-icon {
@@ -280,7 +259,6 @@
       justify-content: center;
       font-size: 16px;
       font-weight: 900;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
     }
 
     .home-footer-note {
@@ -293,12 +271,11 @@
       padding: 0 4px;
     }
 
-    /* ==================== الشاشة 3: شاشة اللعب (مطابقة لتوزيع الصورة الرابعة) ==================== */
     #screen-game {
       flex-direction: row;
+      direction: ltr;
     }
 
-    /* منطقة السؤال والخيارات والشعار على اليسار */
     .game-main {
       flex: 1;
       height: 100%;
@@ -306,6 +283,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 6px 14px 8px;
+      direction: rtl;
     }
 
     .q-hex-box {
@@ -345,7 +323,6 @@
       line-height: 1.28;
     }
 
-    /* الخيارات الأربعة السداسية: تظهر واحداً تلو الآخر */
     .options-board {
       width: 97%;
       margin: 0 auto;
@@ -418,17 +395,17 @@
       cursor: pointer;
     }
 
-    /* العمود الجانبي على اليمين كما في الصورة الرابعة */
     .game-sidebar {
       width: 28%;
       min-width: 205px;
       max-width: 300px;
       height: 100%;
       background: linear-gradient(180deg, rgba(16, 32, 72, 0.82) 0%, rgba(7, 13, 32, 0.92) 100%);
-      border-inline-start: 1px solid rgba(147, 197, 253, 0.28);
+      border-left: 1px solid rgba(147, 197, 253, 0.28);
       padding: 6px 10px;
       display: flex;
       flex-direction: column;
+      direction: rtl;
     }
 
     .lifelines-grid {
@@ -447,7 +424,6 @@
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     }
 
     .life-btn:disabled {
@@ -457,7 +433,7 @@
 
     .ad-skip-btn {
       width: 86px;
-      align-self: flex-end;
+      align-self: flex-start;
       height: 28px;
       border-radius: 8px;
       border: 1.5px solid #cbd5e1;
@@ -509,6 +485,7 @@
       align-items: center;
       justify-content: center;
       z-index: 40;
+      direction: rtl;
     }
 
     .dialog-backdrop.open {
@@ -789,7 +766,7 @@
       const board = document.getElementById("options-board");
       board.innerHTML = "";
 
-      const visualOrder = [1, 0, 3, 2];
+      const visualOrder = [0, 1, 2, 3];
       const buttons = visualOrder.map(optIdx => {
         const btn = document.createElement("button");
         btn.className = "opt-btn";
