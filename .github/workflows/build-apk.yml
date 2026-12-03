@@ -68,12 +68,24 @@ jobs:
                   "mipmap-xxxhdpi",
               ]
               res_root = "android/app/src/main/res"
+              pillow_ok = False
+              try:
+                  from PIL import Image
+                  pillow_ok = True
+              except Exception:
+                  pillow_ok = False
+
               for folder in folders:
                   out_dir = os.path.join(res_root, folder)
                   os.makedirs(out_dir, exist_ok=True)
                   for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                       target = os.path.join(out_dir, name)
-                      shutil.copyfile(icon_source, target)
+                      if pillow_ok:
+                          im = Image.open(icon_source).convert("RGBA")
+                          im = im.resize((512, 512), Image.Resampling.LANCZOS)
+                          im.save(target, format="PNG")
+                      else:
+                          shutil.copyfile(icon_source, target)
 
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
