@@ -56,6 +56,7 @@ jobs:
           cat << 'PYEOF' > scripts/configure_android.py
           import glob
           import os
+          import re
           import shutil
 
           icon_source = "77.png" if os.path.exists("77.png") else ("1.png" if os.path.exists("1.png") else None)
@@ -87,6 +88,14 @@ jobs:
                       else:
                           shutil.copyfile(icon_source, target)
 
+          for xml_file in glob.glob("android/app/src/main/res/layout*/*.xml", recursive=True):
+              with open(xml_file, "r", encoding="utf-8") as f:
+                  xml_src = f.read()
+              xml_src_clean = re.sub(r'\s*android:fitsSystemWindows="[^"]*"', "", xml_src)
+              if xml_src_clean != xml_src:
+                  with open(xml_file, "w", encoding="utf-8") as f:
+                      f.write(xml_src_clean)
+
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               manifest = f.read()
@@ -102,6 +111,12 @@ jobs:
 
           extra_code = """
             @Override
+            public void onCreate(android.os.Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              hideBarsNow();
+            }
+
+            @Override
             public void onResume() {
               super.onResume();
               hideBarsNow();
@@ -116,22 +131,25 @@ jobs:
             }
 
             private void hideBarsNow() {
-              android.view.Window win = getWindow();
-              if (win == null) return;
-              win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
-              if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                win.getAttributes().layoutInDisplayCutoutMode =
-                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-              }
-              android.view.View decor = win.getDecorView();
-              decor.setSystemUiVisibility(
-                  android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                  | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                  | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                  | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-                  | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                  | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-              );
+              runOnUiThread(() -> {
+                android.view.Window win = getWindow();
+                if (win == null) return;
+                win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                win.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                  win.getAttributes().layoutInDisplayCutoutMode =
+                      android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                }
+                android.view.View decor = win.getDecorView();
+                decor.setSystemUiVisibility(
+                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                );
+              });
             }
           """
 
