@@ -48,63 +48,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Force Landscape and Full Immersive Mode
+      - name: Force Landscape and Fullscreen
         run: |
-          python3 - << 'EOF'
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              manifest = f.read()
-
-          if 'android:screenOrientation="landscape"' not in manifest:
-              manifest = manifest.replace(
-                  'android:launchMode="singleTask"',
-                  'android:launchMode="singleTask"\n            android:screenOrientation="landscape"',
-                  1
-              )
-          if 'android:theme=' in manifest:
-              import re
-              manifest = re.sub(
-                  r'android:theme="[^"]*"',
-                  'android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"',
-                  manifest,
-                  count=1
-              )
-          with open(manifest_path, "w", encoding="utf-8") as f:
-              f.write(manifest)
-
-          import glob
-          for java_file in glob.glob("android/app/src/main/**/MainActivity.java", recursive=True):
-              with open(java_file, "r", encoding="utf-8") as jf:
-                  code = jf.read()
-              if "hideSystemUI" not in code:
-                  helper = """
-  @Override
-  public void onWindowFocusChanged(boolean hasFocus) {
-    super.onWindowFocusChanged(hasFocus);
-    if (hasFocus) {
-      hideSystemUI();
-    }
-  }
-
-  private void hideSystemUI() {
-    android.view.View decorView = getWindow().getDecorView();
-    decorView.setSystemUiVisibility(
-      android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-      | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-      | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-      | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-      | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-      | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-    );
-  }
-"""
-                  code = code.replace("super.onCreate(savedInstanceState);", "super.onCreate(savedInstanceState);\n    hideSystemUI();", 1)
-                  last_brace = code.rfind("}")
-                  if last_brace != -1:
-                      code = code[:last_brace] + helper + "\n}\n"
-                  with open(java_file, "w", encoding="utf-8") as jf:
-                      jf.write(code)
-          EOF
+          python3 -c '
+          import re
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, "r", encoding="utf-8").read()
+          if "screenOrientation" not in s:
+              s = s.replace("android:launchMode=\"singleTask\"", "android:launchMode=\"singleTask\"\n            android:screenOrientation=\"landscape\"", 1)
+          s = re.sub(r"android:theme=\"[^\"]*\"", "android:theme=\"@android:style/Theme.NoTitleBar.Fullscreen\"", s, count=1)
+          open(p, "w", encoding="utf-8").write(s)
+          '
 
       - name: Build Debug APK
         run: |
