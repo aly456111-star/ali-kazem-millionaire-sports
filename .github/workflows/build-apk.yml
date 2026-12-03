@@ -60,6 +60,12 @@ jobs:
           import shutil
 
           icon_source = "77.png" if os.path.exists("77.png") else ("1.png" if os.path.exists("1.png") else None)
+          res_root = "android/app/src/main/res"
+
+          anydpi_dir = os.path.join(res_root, "mipmap-anydpi-v26")
+          if os.path.isdir(anydpi_dir):
+              shutil.rmtree(anydpi_dir, ignore_errors=True)
+
           if icon_source:
               folders = [
                   "mipmap-mdpi",
@@ -68,7 +74,6 @@ jobs:
                   "mipmap-xxhdpi",
                   "mipmap-xxxhdpi",
               ]
-              res_root = "android/app/src/main/res"
               pillow_ok = False
               try:
                   from PIL import Image
@@ -83,7 +88,7 @@ jobs:
                       target = os.path.join(out_dir, name)
                       if pillow_ok:
                           size = 512
-                          safe_max = int(size * 0.70)
+                          safe_max = int(size * 0.82)
                           canvas = Image.new("RGBA", (size, size), (8, 14, 34, 255))
                           im = Image.open(icon_source).convert("RGBA")
                           im.thumbnail((safe_max, safe_max), Image.Resampling.LANCZOS)
