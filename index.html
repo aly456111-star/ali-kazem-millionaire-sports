@@ -378,17 +378,11 @@
       font-weight: 800;
       padding: 6px 38px;
       cursor: pointer;
-      opacity: 0;
-      transform: translateY(8px) scale(0.97);
-      pointer-events: none;
-      filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.35));
-      transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease;
-    }
-
-    .opt-btn.revealed {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
+      filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.35));
+      transition: background 0.15s ease;
     }
 
     .opt-btn.selecting {
@@ -440,7 +434,6 @@
     }
 
     .opt-btn.hidden-5050 {
-      opacity: 0.12 !important;
       pointer-events: none !important;
     }
 
@@ -833,10 +826,15 @@
         </div>
 
         <div class="q-hex-box">
-          <div id="q-main-text" class="q-main-text">...</div>
+          <div id="q-main-text" class="q-main-text"></div>
         </div>
 
-        <div id="options-board" class="options-board"></div>
+        <div id="options-board" class="options-board">
+          <button class="opt-btn" data-idx="0"></button>
+          <button class="opt-btn" data-idx="1"></button>
+          <button class="opt-btn" data-idx="2"></button>
+          <button class="opt-btn" data-idx="3"></button>
+        </div>
       </div>
 
       <aside class="game-sidebar">
@@ -1523,7 +1521,6 @@
     const audioMap = {
       m2: buildAudio("2.mp3", true),
       m3: buildAudio("3.mp3", true),
-      m4: buildAudio("4.mp3", true),
       m5: buildAudio("5.mp3", true),
       m6: buildAudio("6.mp3", true),
       m7: buildAudio("7.mp3", false),
@@ -1667,12 +1664,12 @@
       }
     }
 
-    function getQuestionMusicKey(index) {
-      return index < 4 ? "m3" : "m4";
+    function getQuestionMusicKey() {
+      return "m3";
     }
 
     function playCurrentQuestionMusic() {
-      playAudioKey(getQuestionMusicKey(qIndex), false);
+      playAudioKey(getQuestionMusicKey(), false);
     }
 
     function unlockAudioOnTouch() {
@@ -1713,7 +1710,6 @@
     let swapSoundTimer = null;
     let swapButtonRevealedAtQ5 = false;
     let friendAnswerRevealTimer = null;
-    let revealTimers = [];
     let callTimerInterval = null;
     let swapUsed = false;
 
@@ -1871,11 +1867,6 @@
       return copy;
     }
 
-    function clearRevealTimers() {
-      revealTimers.forEach(t => clearTimeout(t));
-      revealTimers = [];
-    }
-
     function renderLadder() {
       const box = document.getElementById("ladder-box");
       box.innerHTML = "";
@@ -1893,7 +1884,6 @@
     }
 
     function showQuestionAndOptionsNow() {
-      clearRevealTimers();
       answerLocked = false;
       playCurrentQuestionMusic();
       playQuestionNumberVoice(qIndex);
@@ -1901,31 +1891,19 @@
       const curQ = roundQuestions[qIndex];
       document.getElementById("q-main-text").textContent = curQ.q;
 
-      const board = document.getElementById("options-board");
-      board.innerHTML = "";
-
-      const buttons = [0, 1, 2, 3].map(optIdx => {
-        const btn = document.createElement("button");
+      const buttons = [...document.querySelectorAll("#options-board .opt-btn")];
+      buttons.forEach((btn, optIdx) => {
         btn.className = "opt-btn";
+        btn.style.pointerEvents = "auto";
         btn.dataset.idx = optIdx;
         btn.textContent = `${enNum(optIdx + 1)}- ${curQ.opts[optIdx]}`;
-        btn.addEventListener("click", () => pickOption(optIdx, btn));
-        board.appendChild(btn);
-        return btn;
+        btn.onclick = () => pickOption(optIdx, btn);
       });
 
       renderLadder();
-
-      buttons.forEach((btn, pos) => {
-        const timer = setTimeout(() => {
-          btn.classList.add("revealed");
-        }, 450 * (pos + 1));
-        revealTimers.push(timer);
-      });
     }
 
     function renderCurrentQuestion() {
-      clearRevealTimers();
       stopAllQuestionNumberVoices();
       stopCorrectAnswerVoice();
       if (swapIntroTimer) {
@@ -1944,8 +1922,6 @@
         swapButtonRevealedAtQ5 = true;
         answerLocked = true;
         lifelineBusy = true;
-        document.getElementById("q-main-text").textContent = "...";
-        document.getElementById("options-board").innerHTML = "";
         renderLadder();
 
         playAudioKey("m18", true);
@@ -2172,7 +2148,6 @@
 
     document.getElementById("btn-withdraw-game").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
-      clearRevealTimers();
       stopAllQuestionNumberVoices();
       stopCorrectAnswerVoice();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
@@ -2195,8 +2170,11 @@
         audioMap.m12.currentTime = 0;
 
         const curQ = roundQuestions[qIndex];
-        const wrongs = [...document.querySelectorAll(".opt-btn.revealed")].filter(b => Number(b.dataset.idx) !== curQ.ans);
-        shuffle(wrongs).slice(0, 2).forEach(b => b.classList.add("hidden-5050"));
+        const wrongs = [...document.querySelectorAll("#options-board .opt-btn")].filter(b => Number(b.dataset.idx) !== curQ.ans);
+        shuffle(wrongs).slice(0, 2).forEach(b => {
+          b.textContent = "";
+          b.classList.add("hidden-5050");
+        });
 
         lifelineBusy = false;
         playCurrentQuestionMusic();
@@ -2328,15 +2306,11 @@
       swapUsed = true;
       lifelineBusy = true;
       answerLocked = true;
-      clearRevealTimers();
       stopAllQuestionNumberVoices();
       stopCorrectAnswerVoice();
 
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
-
-      document.getElementById("q-main-text").textContent = "...";
-      document.getElementById("options-board").innerHTML = "";
 
       playAudioKey("m19", true);
 
@@ -2369,7 +2343,6 @@
         onShownAndClosed: () => {
           skipBtn.disabled = false;
           answerLocked = false;
-          clearRevealTimers();
           if (qIndex + 1 >= 15) {
             showScreen("screen-home");
           } else {
