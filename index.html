@@ -751,7 +751,6 @@
       margin: 0 4px;
     }
 
-    /* غلاف إعلان كامل الشاشة بدون بطاقة نصية - يظهر زر ✕ بعد اكتمال المدة */
     #fullscreen-ad-layer {
       position: fixed;
       inset: 0;
@@ -910,12 +909,16 @@
     </div>
   </div>
 
-  <!-- طبقة الإعلان الكاملة للشاشة (في تطبيق أندرويد يعرض AdMob ملء الشاشة مباشرة) -->
   <div id="fullscreen-ad-layer">
     <button id="ad-close-x-btn" type="button" aria-label="إغلاق الإعلان">✕</button>
   </div>
 
   <script>
+    const ADMOB_CONFIG = {
+      appId: "ca-app-pub-9192841747895869~2147490379",
+      interstitialAdUnitId: "ca-app-pub-9192841747895869/2016462588"
+    };
+
     const PRIZES_15 = [
       100, 200, 300, 500, 1000,
       2000, 4000, 8000, 16000, 32000,
@@ -1394,8 +1397,6 @@
     const QUESTIONS_BANK = build500FootballQuestions();
 
     /* ==================== إعلان ملء الشاشة وعداد الجلسة ==================== */
-    // عداد الخسائر خاص بالجلسة الحالية فقط: يبدأ من 0 عند فتح التطبيق
-    // يظهر الإعلان من الخسارة الثالثة (3, 4, 5...) فصاعداً، ويعيد من 0 عند إغلاق التطبيق وإعادة فتحه
     let sessionLossCount = 0;
     let adShowing = false;
     let pendingAdDoneCallback = null;
@@ -1424,16 +1425,15 @@
       adShowing = true;
       pendingAdDoneCallback = onDone || null;
 
-      // في التطبيق الحقيقي المبني بـ Capacitor مع AdMob يظهر إعلان الشبكة مباشرة بملء الشاشة
       const capAdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (capAdMob && typeof capAdMob.showInterstitial === "function") {
-        capAdMob.showInterstitial()
+      if (capAdMob && typeof capAdMob.prepareInterstitial === "function" && typeof capAdMob.showInterstitial === "function") {
+        capAdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialAdUnitId })
+          .then(() => capAdMob.showInterstitial())
           .then(() => closeFullscreenAd())
           .catch(() => closeFullscreenAd());
         return;
       }
 
-      // معاينة على المتصفح فقط: شاشة كاملة سوداء بدون أي نصوص أو أزرار إضافية، ويظهر ✕ بعد اكتمال المدة
       adCloseXBtn.classList.remove("ready");
       adLayerEl.classList.add("open");
 
@@ -2169,7 +2169,6 @@
       }, 3000);
     });
 
-    /* ==================== زر تخطي السؤال: إعلان ملء الشاشة مباشرة ==================== */
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || adShowing) return;
       answerLocked = true;
