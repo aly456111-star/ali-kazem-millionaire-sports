@@ -1425,15 +1425,6 @@
       adShowing = true;
       pendingAdDoneCallback = onDone || null;
 
-      const capAdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (capAdMob && typeof capAdMob.prepareInterstitial === "function" && typeof capAdMob.showInterstitial === "function") {
-        capAdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialAdUnitId })
-          .then(() => capAdMob.showInterstitial())
-          .then(() => closeFullscreenAd())
-          .catch(() => closeFullscreenAd());
-        return;
-      }
-
       adCloseXBtn.classList.remove("ready");
       adLayerEl.classList.add("open");
 
