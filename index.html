@@ -1175,7 +1175,7 @@
       { tier: 3, q: "أي لاعب تنس فاز ببطولة رولان غاروس 14 مرة كرقم قياسي تاريخي؟", opts: ["رافائيل نادال", "روجر فيدرر", "نوفاك ديوكوفيتش", "بيورن بورغ"], ans: 0 }
     ];
 
-    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 19.mp3) ==================== */
+    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 20.mp3) ==================== */
     let soundEnabled = true;
     let activeAudioKey = null;
 
@@ -1205,7 +1205,8 @@
       m16: buildAudio("16.mp3", false),
       m17: buildAudio("17.mp3", false),
       m18: buildAudio("18.mp3", false),
-      m19: buildAudio("19.mp3", false)
+      m19: buildAudio("19.mp3", false),
+      m20: buildAudio("20.mp3", false)
     };
 
     function stopOtherMusic(exceptKey) {
@@ -1572,7 +1573,6 @@
     function openChampionWinDialog(millionAmount, onHome) {
       const now = new Date();
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
-      playAudioKey("m2", true);
 
       openDialog(
         "🏆 بطل المليونير الرياضية 🏆",
@@ -1585,7 +1585,15 @@
            <tr><td>إجمالي الأرباح</td><td>${enNum(totalEarnings)} ريال</td></tr>
            <tr><td>التاريخ</td><td>${dateStr}</td></tr>
          </table>`,
-        [{ label: "العودة للرئيسية", cb: onHome }],
+        [{
+          label: "العودة للرئيسية",
+          cb: () => {
+            audioMap.m20.pause();
+            audioMap.m20.currentTime = 0;
+            playAudioKey("m2", true);
+            if (onHome) onHome();
+          }
+        }],
         null,
         { champion: true }
       );
@@ -1615,13 +1623,34 @@
 
       const curQ = roundQuestions[qIndex];
       const correctBtn = allBtns.find(b => Number(b.dataset.idx) === curQ.ans);
-      const delay = getSuspenseDelayForStep(qIndex);
+      const isFinalQuestion = (qIndex === 14);
+      const isRightAnswer = (chosen === curQ.ans);
 
+      if (isFinalQuestion && isRightAnswer) {
+        const stepPrize = PRIZES_15[qIndex];
+        totalEarnings += stepPrize;
+        document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
+
+        btn.classList.add("selecting");
+        playAudioKey("m20", true);
+
+        setTimeout(() => {
+          btn.classList.remove("selecting");
+          btn.classList.add("correct");
+
+          setTimeout(() => {
+            openChampionWinDialog(stepPrize, () => showScreen("screen-home"));
+          }, 3000);
+        }, 8000);
+        return;
+      }
+
+      const delay = getSuspenseDelayForStep(qIndex);
       btn.classList.add("selecting");
 
       setTimeout(() => {
         btn.classList.remove("selecting");
-        if (chosen === curQ.ans) {
+        if (isRightAnswer) {
           btn.classList.add("correct");
           playAudioKey("m8", true);
 
@@ -1632,12 +1661,8 @@
           setTimeout(() => {
             audioMap.m8.pause();
             audioMap.m8.currentTime = 0;
-            if (qIndex + 1 >= 15) {
-              openChampionWinDialog(stepPrize, () => showScreen("screen-home"));
-            } else {
-              qIndex++;
-              renderCurrentQuestion();
-            }
+            qIndex++;
+            renderCurrentQuestion();
           }, 3000);
         } else {
           recordLossOnQuestion(curQ.bankIdx);
