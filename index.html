@@ -750,44 +750,6 @@
       cursor: pointer;
       margin: 0 4px;
     }
-
-    #fullscreen-ad-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      width: 100vw;
-      height: 100vh;
-      background: #000000;
-    }
-
-    #fullscreen-ad-layer.open {
-      display: block;
-    }
-
-    #ad-close-x-btn {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 10000;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 2px solid #ffffff;
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 900;
-      line-height: 1;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #ad-close-x-btn.ready {
-      display: inline-flex;
-    }
   </style>
 </head>
 <body>
@@ -907,10 +869,6 @@
       <div id="dialog-text" class="dialog-text"></div>
       <div id="dialog-actions"></div>
     </div>
-  </div>
-
-  <div id="fullscreen-ad-layer">
-    <button id="ad-close-x-btn" type="button" aria-label="إغلاق الإعلان">✕</button>
   </div>
 
   <script>
@@ -1396,43 +1354,113 @@
 
     const QUESTIONS_BANK = build500FootballQuestions();
 
-    /* ==================== إعلان ملء الشاشة وعداد الجلسة ==================== */
+    /* ==================== إعلان AdMob البيني وعداد الجلسة ==================== */
     let sessionLossCount = 0;
     let adShowing = false;
-    let pendingAdDoneCallback = null;
-    let adCloseUnlockTimer = null;
+    let admobReady = false;
+    let interstitialPrepared = false;
 
-    const adLayerEl = document.getElementById("fullscreen-ad-layer");
-    const adCloseXBtn = document.getElementById("ad-close-x-btn");
-
-    function closeFullscreenAd() {
-      if (adCloseUnlockTimer) {
-        clearTimeout(adCloseUnlockTimer);
-        adCloseUnlockTimer = null;
-      }
-      adCloseXBtn.classList.remove("ready");
-      adLayerEl.classList.remove("open");
-      adShowing = false;
-      const cb = pendingAdDoneCallback;
-      pendingAdDoneCallback = null;
-      if (cb) cb();
+    function getAdMobPlugin() {
+      return window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.AdMob ? window.Capacitor.Plugins.AdMob : null;
     }
 
-    adCloseXBtn.addEventListener("click", closeFullscreenAd);
+    function prepareNextInterstitial() {
+      const capAdMob = getAdMobPlugin();
+      if (!capAdMob || typeof capAdMob.prepareInterstitial !== "function") return;
+      interstitialPrepared = false;
+      capAdMob.prepareInterstitial({
+        adId: ADMOB_CONFIG.interstitialAdUnitId,
+        isTesting: false
+      })
+        .then(() => {
+          interstitialPrepared = true;
+        })
+        .catch(() => {
+          interstitialPrepared = false;
+        });
+    }
 
-    function showFullscreenAd(onDone) {
-      if (adShowing) return;
+    function initAdMobOnce() {
+      const capAdMob = getAdMobPlugin();
+      if (!capAdMob || admobReady) return;
+      admobReady = true;
+      if (typeof capAdMob.initialize === "function") {
+        capAdMob.initialize({
+          initializeForTesting: false
+        })
+          .then(() => {
+            prepareNextInterstitial();
+          })
+          .catch(() => {
+            prepareNextInterstitial();
+          });
+      } else {
+        prepareNextInterstitial();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initAdMobOnce();
+      setTimeout(initAdMobOnce, 1200);
+    });
+
+    function showInterstitialAd(onDone) {
+      if (adShowing) {
+        if (onDone) onDone();
+        return;
+      }
+
+      const capAdMob = getAdMobPlugin();
+      if (!capAdMob || typeof capAdMob.showInterstitial !== "function") {
+        if (onDone) onDone();
+        return;
+      }
+
       adShowing = true;
-      pendingAdDoneCallback = onDone || null;
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        adShowing = false;
+        prepareNextInterstitial();
+        if (onDone) onDone();
+      };
 
-      adCloseXBtn.classList.remove("ready");
-      adLayerEl.classList.add("open");
+      const safetyTimer = setTimeout(finishOnce, 3500);
 
-      if (adCloseUnlockTimer) clearTimeout(adCloseUnlockTimer);
-      adCloseUnlockTimer = setTimeout(() => {
-        adCloseUnlockTimer = null;
-        adCloseXBtn.classList.add("ready");
-      }, 5000);
+      const triggerShow = () => {
+        capAdMob.showInterstitial()
+          .then(() => {
+            clearTimeout(safetyTimer);
+            finishOnce();
+          })
+          .catch(() => {
+            clearTimeout(safetyTimer);
+            finishOnce();
+          });
+      };
+
+      if (interstitialPrepared) {
+        triggerShow();
+      } else if (typeof capAdMob.prepareInterstitial === "function") {
+        capAdMob.prepareInterstitial({
+          adId: ADMOB_CONFIG.interstitialAdUnitId,
+          isTesting: false
+        })
+          .then(() => {
+            interstitialPrepared = true;
+            triggerShow();
+          })
+          .catch(() => {
+            clearTimeout(safetyTimer);
+            finishOnce();
+          });
+      } else {
+        clearTimeout(safetyTimer);
+        finishOnce();
+      }
     }
 
     let soundEnabled = true;
@@ -1510,6 +1538,7 @@
 
     function unlockAudioOnTouch() {
       const unlock = () => {
+        initAdMobOnce();
         if (soundEnabled && activeAudioKey && audioMap[activeAudioKey] && audioMap[activeAudioKey].paused) {
           audioMap[activeAudioKey].play().catch(() => {});
         }
@@ -1902,7 +1931,7 @@
 
           setTimeout(() => {
             if (sessionLossCount >= 3) {
-              showFullscreenAd(afterLossSummary);
+              showInterstitialAd(afterLossSummary);
             } else {
               afterLossSummary();
             }
@@ -1930,6 +1959,7 @@
     function startQuizWithIntro() {
       if (isStartingIntro) return;
       isStartingIntro = true;
+      initAdMobOnce();
 
       const startBtn = document.getElementById("btn-start-quiz");
       startBtn.classList.add("starting-intro");
@@ -1947,6 +1977,7 @@
     playAudioKey("m2", false);
 
     document.getElementById("screen-splash").addEventListener("click", () => {
+      initAdMobOnce();
       showScreen("screen-home");
     });
 
@@ -2165,7 +2196,7 @@
       answerLocked = true;
       clearRevealTimers();
 
-      showFullscreenAd(() => {
+      showInterstitialAd(() => {
         answerLocked = false;
         if (qIndex + 1 >= 15) {
           showScreen("screen-home");
