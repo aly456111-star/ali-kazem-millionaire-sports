@@ -1329,30 +1329,26 @@
         addQ(`أي منتخب توج بكأس الأمم الأفريقية لكرة القدم عام ${af.year}؟`, opts, 0);
       }
 
-      const footballTemplates = [
+      const cleanPhrasingBuilders = [
         (baseQ) => `${baseQ}`,
-        (baseQ, n) => `سؤال كروي #${n}: ${baseQ}`,
-        (baseQ, n) => `اختبر معلوماتك الكروية (${n}): ${baseQ}`,
-        (baseQ, n) => `تحدي كرة القدم [${n}]: ${baseQ}`,
-        (baseQ, n) => `موسوعة الكرة (${n}) — ${baseQ}`,
-        (baseQ, n) => `جولة الأبطال الكروية [${n}]: ${baseQ}`,
-        (baseQ, n) => `سؤال المليون الكروي (${n}): ${baseQ}`,
-        (baseQ, n) => `معلومة كروية ${n}: ${baseQ}`,
-        (baseQ, n) => `تحدي الجماهير الكروية (${n}): ${baseQ}`,
-        (baseQ, n) => `إحصاءات وبطولات الكرة [${n}]: ${baseQ}`
+        (baseQ) => `في كرة القدم: ${baseQ}`,
+        (baseQ) => `بحسب تاريخ كرة القدم، ${baseQ}`,
+        (baseQ) => `في سجلات كرة القدم، ${baseQ}`,
+        (baseQ) => `ضمن بطولات كرة القدم، ${baseQ}`,
+        (baseQ) => `من معلومات كرة القدم، ${baseQ}`
       ];
 
       const seedQuestions = [...bank];
-      let serial = 1;
+      let cursor = 0;
       let guard = 0;
 
-      while (bank.length < targetCount && guard < 30000) {
+      while (bank.length < targetCount && guard < 40000) {
         guard++;
-        const templateIdx = serial % footballTemplates.length;
-        const sourceQ = seedQuestions[(serial + guard) % seedQuestions.length];
-        const formattedQ = footballTemplates[templateIdx](sourceQ.q, serial);
-        addQ(formattedQ, [...sourceQ.opts], sourceQ.ans);
-        serial++;
+        const sourceQ = seedQuestions[cursor % seedQuestions.length];
+        const builder = cleanPhrasingBuilders[Math.floor(cursor / seedQuestions.length) % cleanPhrasingBuilders.length];
+        const candidateQ = builder(sourceQ.q);
+        addQ(candidateQ, [...sourceQ.opts], sourceQ.ans);
+        cursor++;
       }
 
       return bank.slice(0, targetCount);
