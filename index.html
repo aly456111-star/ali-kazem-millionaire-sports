@@ -1586,6 +1586,53 @@
       } catch (_) {}
     }
 
+    /* ==================== أصوات الإجابة الصحيحة للأسئلة 1 إلى 14 (39.mp3 -> 52.mp3 لمدة 3 ثوانٍ) ==================== */
+    const correctAnswerVoiceMap = {};
+    for (let i = 0; i < 14; i++) {
+      const fileNum = 39 + i;
+      correctAnswerVoiceMap[i] = buildAudio(`${fileNum}.mp3`, false);
+    }
+
+    let activeCorrectVoiceAudio = null;
+    let correctVoiceStopTimer = null;
+
+    function stopCorrectAnswerVoice() {
+      if (correctVoiceStopTimer) {
+        clearTimeout(correctVoiceStopTimer);
+        correctVoiceStopTimer = null;
+      }
+      if (activeCorrectVoiceAudio) {
+        try {
+          activeCorrectVoiceAudio.pause();
+          activeCorrectVoiceAudio.currentTime = 0;
+        } catch (_) {}
+        activeCorrectVoiceAudio = null;
+      }
+    }
+
+    function playCorrectAnswerVoiceForStep(index, durationMs = 3000) {
+      stopCorrectAnswerVoice();
+      const audio = correctAnswerVoiceMap[index];
+      if (!audio || !soundEnabled) return;
+
+      activeCorrectVoiceAudio = audio;
+      try {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } catch (_) {}
+
+      correctVoiceStopTimer = setTimeout(() => {
+        correctVoiceStopTimer = null;
+        if (activeCorrectVoiceAudio === audio) {
+          try {
+            audio.pause();
+            audio.currentTime = 0;
+          } catch (_) {}
+          activeCorrectVoiceAudio = null;
+        }
+      }, durationMs);
+    }
+
     function stopOtherMusic(exceptKey) {
       Object.entries(audioMap).forEach(([key, audio]) => {
         if (key !== exceptKey) {
@@ -1598,6 +1645,7 @@
     function stopAllMusic() {
       stopOtherMusic(null);
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
     }
 
     function playAudioKey(key, forceRestart = false) {
@@ -1780,6 +1828,7 @@
     function showScreen(id) {
       if (id !== "screen-game") {
         stopAllQuestionNumberVoices();
+        stopCorrectAnswerVoice();
       }
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -1878,6 +1927,7 @@
     function renderCurrentQuestion() {
       clearRevealTimers();
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
       if (swapIntroTimer) {
         clearTimeout(swapIntroTimer);
         swapIntroTimer = null;
@@ -1967,6 +2017,7 @@
       if (answerLocked || lifelineBusy) return;
       answerLocked = true;
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
 
       const allBtns = [...document.querySelectorAll(".opt-btn")];
       allBtns.forEach(b => (b.style.pointerEvents = "none"));
@@ -2002,15 +2053,16 @@
         btn.classList.remove("selecting");
         if (isRightAnswer) {
           btn.classList.add("correct");
-          playAudioKey("m8", true);
+          if (qIndex < 14) {
+            playCorrectAnswerVoiceForStep(qIndex, 3000);
+          }
 
           const stepPrize = PRIZES_15[qIndex];
           totalEarnings += stepPrize;
           document.getElementById("home-total-earnings").textContent = `اجمالي الارباح : ${enNum(totalEarnings)} ريال`;
 
           setTimeout(() => {
-            audioMap.m8.pause();
-            audioMap.m8.currentTime = 0;
+            stopCorrectAnswerVoice();
             qIndex++;
             renderCurrentQuestion();
           }, 3000);
@@ -2122,6 +2174,7 @@
       if (answerLocked || lifelineBusy) return;
       clearRevealTimers();
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
       playAudioKey("m2", false);
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
@@ -2277,6 +2330,7 @@
       answerLocked = true;
       clearRevealTimers();
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
 
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
@@ -2309,6 +2363,7 @@
       answerLocked = true;
       skipBtn.disabled = true;
       stopAllQuestionNumberVoices();
+      stopCorrectAnswerVoice();
 
       runAdMobInterstitial({
         onShownAndClosed: () => {
