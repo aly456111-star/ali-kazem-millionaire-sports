@@ -1710,6 +1710,7 @@
     let swapSoundTimer = null;
     let swapButtonRevealedAtQ5 = false;
     let friendAnswerRevealTimer = null;
+    let revealTimers = [];
     let callTimerInterval = null;
     let swapUsed = false;
 
@@ -1867,6 +1868,11 @@
       return copy;
     }
 
+    function clearRevealTimers() {
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
+    }
+
     function renderLadder() {
       const box = document.getElementById("ladder-box");
       box.innerHTML = "";
@@ -1883,7 +1889,21 @@
       }
     }
 
+    function prepareBoxesWithQuestionOnly(questionText) {
+      clearRevealTimers();
+      document.getElementById("q-main-text").textContent = questionText;
+      const buttons = [...document.querySelectorAll("#options-board .opt-btn")];
+      buttons.forEach((btn, optIdx) => {
+        btn.className = "opt-btn";
+        btn.dataset.idx = optIdx;
+        btn.textContent = "";
+        btn.style.pointerEvents = "none";
+        btn.onclick = null;
+      });
+    }
+
     function showQuestionAndOptionsNow() {
+      clearRevealTimers();
       answerLocked = false;
       playCurrentQuestionMusic();
       playQuestionNumberVoice(qIndex);
@@ -1894,16 +1914,25 @@
       const buttons = [...document.querySelectorAll("#options-board .opt-btn")];
       buttons.forEach((btn, optIdx) => {
         btn.className = "opt-btn";
-        btn.style.pointerEvents = "auto";
         btn.dataset.idx = optIdx;
-        btn.textContent = `${enNum(optIdx + 1)}- ${curQ.opts[optIdx]}`;
+        btn.textContent = "";
+        btn.style.pointerEvents = "none";
         btn.onclick = () => pickOption(optIdx, btn);
       });
 
       renderLadder();
+
+      buttons.forEach((btn, pos) => {
+        const timer = setTimeout(() => {
+          btn.textContent = `${enNum(pos + 1)}- ${curQ.opts[pos]}`;
+          btn.style.pointerEvents = "auto";
+        }, 450 * (pos + 1));
+        revealTimers.push(timer);
+      });
     }
 
     function renderCurrentQuestion() {
+      clearRevealTimers();
       stopAllQuestionNumberVoices();
       stopCorrectAnswerVoice();
       if (swapIntroTimer) {
@@ -1922,6 +1951,7 @@
         swapButtonRevealedAtQ5 = true;
         answerLocked = true;
         lifelineBusy = true;
+        prepareBoxesWithQuestionOnly("...");
         renderLadder();
 
         playAudioKey("m18", true);
@@ -1936,6 +1966,7 @@
         return;
       }
 
+      prepareBoxesWithQuestionOnly("");
       showQuestionAndOptionsNow();
     }
 
@@ -2148,6 +2179,7 @@
 
     document.getElementById("btn-withdraw-game").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
+      clearRevealTimers();
       stopAllQuestionNumberVoices();
       stopCorrectAnswerVoice();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
@@ -2312,6 +2344,8 @@
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
 
+      prepareBoxesWithQuestionOnly("...");
+
       playAudioKey("m19", true);
 
       if (swapSoundTimer) {
@@ -2343,6 +2377,7 @@
         onShownAndClosed: () => {
           skipBtn.disabled = false;
           answerLocked = false;
+          clearRevealTimers();
           if (qIndex + 1 >= 15) {
             showScreen("screen-home");
           } else {
