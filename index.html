@@ -751,58 +751,43 @@
       margin: 0 4px;
     }
 
-    /* غلاف الإعلان الكامل للشاشة */
-    #safe-ad-overlay {
+    /* غلاف إعلان كامل الشاشة بدون بطاقة نصية - يظهر زر ✕ بعد اكتمال المدة */
+    #fullscreen-ad-layer {
       position: fixed;
       inset: 0;
       z-index: 9999;
       display: none;
-      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      background: #000000;
+    }
+
+    #fullscreen-ad-layer.open {
+      display: block;
+    }
+
+    #ad-close-x-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10000;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(2, 6, 23, 0.96);
-      color: #ffffff;
-      padding: 20px;
-      text-align: center;
-      direction: rtl;
     }
 
-    #safe-ad-overlay.open {
-      display: flex;
-    }
-
-    .safe-ad-card {
-      width: min(440px, 92vw);
-      background: #081738;
-      border: 2px solid #38bdf8;
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .safe-ad-badge {
-      font-size: 12px;
-      font-weight: 800;
-      color: #4ade80;
-      background: rgba(22, 163, 74, 0.18);
-      border: 1px solid #4ade80;
-      padding: 3px 12px;
-      border-radius: 999px;
-    }
-
-    .safe-ad-title {
-      font-size: 19px;
-      font-weight: 900;
-      color: #fde047;
-    }
-
-    .safe-ad-desc {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #cbd5e1;
+    #ad-close-x-btn.ready {
+      display: inline-flex;
     }
   </style>
 </head>
@@ -925,16 +910,9 @@
     </div>
   </div>
 
-  <!-- غلاف الإعلان الآمن (يتصل بـ AdMob في التطبيق النهائي أو يعرض معاينة عند الاختبار بالمتصفح) -->
-  <div id="safe-ad-overlay" aria-live="polite">
-    <div class="safe-ad-card">
-      <div class="safe-ad-badge">محتوى إعلاني آمن للجميع (G)</div>
-      <div id="safe-ad-title" class="safe-ad-title">إعلان التطبيق</div>
-      <div id="safe-ad-desc" class="safe-ad-desc">
-        مدة الإعلان تحددها الشبكة الإعلانية تلقائياً حسب الإعلان المتاح. بعد إتمام الإعلان يمكنك المتابعة.
-      </div>
-      <button id="safe-ad-continue-btn" class="dialog-btn">متابعة بعد الإعلان</button>
-    </div>
+  <!-- طبقة الإعلان الكاملة للشاشة (في تطبيق أندرويد يعرض AdMob ملء الشاشة مباشرة) -->
+  <div id="fullscreen-ad-layer">
+    <button id="ad-close-x-btn" type="button" aria-label="إغلاق الإعلان">✕</button>
   </div>
 
   <script>
@@ -1415,48 +1393,55 @@
 
     const QUESTIONS_BANK = build500FootballQuestions();
 
-    /* ==================== إعدادات الإعلانات الآمنة وعداد الجلسة ==================== */
-    // عداد الخسائر خاص بالجلسة الحالية فقط: يبدأ من 0 عند فتح التطبيق ويزيد مع كل خسارة
-    // يظهر الإعلان من الخسارة الثالثة (3, 4, 5...) فصاعداً، وإذا أُغلق التطبيق وأُعيد فتحه يبدأ من 0
+    /* ==================== إعلان ملء الشاشة وعداد الجلسة ==================== */
+    // عداد الخسائر خاص بالجلسة الحالية فقط: يبدأ من 0 عند فتح التطبيق
+    // يظهر الإعلان من الخسارة الثالثة (3, 4, 5...) فصاعداً، ويعيد من 0 عند إغلاق التطبيق وإعادة فتحه
     let sessionLossCount = 0;
     let adShowing = false;
     let pendingAdDoneCallback = null;
+    let adCloseUnlockTimer = null;
 
-    // إعدادات الأمان المناسبة للجميع (G)
-    const SAFE_AD_CONFIG = {
-      maxAdContentRating: "G",
-      tagForChildDirectedTreatment: false
-    };
+    const adLayerEl = document.getElementById("fullscreen-ad-layer");
+    const adCloseXBtn = document.getElementById("ad-close-x-btn");
 
-    function finishSafeAdFlow() {
-      const overlay = document.getElementById("safe-ad-overlay");
-      overlay.classList.remove("open");
+    function closeFullscreenAd() {
+      if (adCloseUnlockTimer) {
+        clearTimeout(adCloseUnlockTimer);
+        adCloseUnlockTimer = null;
+      }
+      adCloseXBtn.classList.remove("ready");
+      adLayerEl.classList.remove("open");
       adShowing = false;
       const cb = pendingAdDoneCallback;
       pendingAdDoneCallback = null;
       if (cb) cb();
     }
 
-    document.getElementById("safe-ad-continue-btn").addEventListener("click", finishSafeAdFlow);
+    adCloseXBtn.addEventListener("click", closeFullscreenAd);
 
-    function showSafeNetworkAd(titleText, descText, onDone) {
+    function showFullscreenAd(onDone) {
       if (adShowing) return;
       adShowing = true;
       pendingAdDoneCallback = onDone || null;
 
-      // في التطبيق المبني بـ Capacitor مع إضافة AdMob يتم استدعاء الإعلان من الشبكة مباشرة
+      // في التطبيق الحقيقي المبني بـ Capacitor مع AdMob يظهر إعلان الشبكة مباشرة بملء الشاشة
       const capAdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
       if (capAdMob && typeof capAdMob.showInterstitial === "function") {
         capAdMob.showInterstitial()
-          .then(() => finishSafeAdFlow())
-          .catch(() => finishSafeAdFlow());
+          .then(() => closeFullscreenAd())
+          .catch(() => closeFullscreenAd());
         return;
       }
 
-      // واجهة معاينة عند الفتح من المتصفح أو قبل ربط إضافة AdMob
-      document.getElementById("safe-ad-title").textContent = titleText;
-      document.getElementById("safe-ad-desc").textContent = descText;
-      document.getElementById("safe-ad-overlay").classList.add("open");
+      // معاينة على المتصفح فقط: شاشة كاملة سوداء بدون أي نصوص أو أزرار إضافية، ويظهر ✕ بعد اكتمال المدة
+      adCloseXBtn.classList.remove("ready");
+      adLayerEl.classList.add("open");
+
+      if (adCloseUnlockTimer) clearTimeout(adCloseUnlockTimer);
+      adCloseUnlockTimer = setTimeout(() => {
+        adCloseUnlockTimer = null;
+        adCloseXBtn.classList.add("ready");
+      }, 5000);
     }
 
     let soundEnabled = true;
@@ -1926,11 +1911,7 @@
 
           setTimeout(() => {
             if (sessionLossCount >= 3) {
-              showSafeNetworkAd(
-                "إعلان بعد الخسارة",
-                "تم الوصول إلى المحاولة الثالثة للخسارة أو أكثر في هذه الجلسة. مدة الإعلان حسب الشبكة الإعلانية.",
-                afterLossSummary
-              );
+              showFullscreenAd(afterLossSummary);
             } else {
               afterLossSummary();
             }
@@ -2188,25 +2169,21 @@
       }, 3000);
     });
 
-    /* ==================== زر تخطي السؤال مع إعلان آمن ==================== */
+    /* ==================== زر تخطي السؤال: إعلان ملء الشاشة مباشرة ==================== */
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || adShowing) return;
       answerLocked = true;
       clearRevealTimers();
 
-      showSafeNetworkAd(
-        "إعلان تخطي السؤال",
-        "شاهد الإعلان لتخطي السؤال الحالي والانتقال إلى السؤال التالي. مدة الإعلان تحددها الشبكة الإعلانية.",
-        () => {
-          answerLocked = false;
-          if (qIndex + 1 >= 15) {
-            showScreen("screen-home");
-          } else {
-            qIndex++;
-            renderCurrentQuestion();
-          }
+      showFullscreenAd(() => {
+        answerLocked = false;
+        if (qIndex + 1 >= 15) {
+          showScreen("screen-home");
+        } else {
+          qIndex++;
+          renderCurrentQuestion();
         }
-      );
+      });
     });
   </script>
 </body>
