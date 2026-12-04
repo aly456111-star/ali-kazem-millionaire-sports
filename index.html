@@ -1175,7 +1175,7 @@
       { tier: 3, q: "أي لاعب تنس فاز ببطولة رولان غاروس 14 مرة كرقم قياسي تاريخي؟", opts: ["رافائيل نادال", "روجر فيدرر", "نوفاك ديوكوفيتش", "بيورن بورغ"], ans: 0 }
     ];
 
-    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 18.mp3) ==================== */
+    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 19.mp3) ==================== */
     let soundEnabled = true;
     let activeAudioKey = null;
 
@@ -1204,7 +1204,8 @@
       m15: buildAudio("15.mp3", false),
       m16: buildAudio("16.mp3", false),
       m17: buildAudio("17.mp3", false),
-      m18: buildAudio("18.mp3", false)
+      m18: buildAudio("18.mp3", false),
+      m19: buildAudio("19.mp3", false)
     };
 
     function stopOtherMusic(exceptKey) {
@@ -1272,6 +1273,7 @@
     let introTimer = null;
     let lifelineTimer = null;
     let swapIntroTimer = null;
+    let swapSoundTimer = null;
     let swapButtonRevealedAtQ5 = false;
     let friendAnswerRevealTimer = null;
     let revealTimers = [];
@@ -1405,6 +1407,10 @@
       if (swapIntroTimer) {
         clearTimeout(swapIntroTimer);
         swapIntroTimer = null;
+      }
+      if (swapSoundTimer) {
+        clearTimeout(swapSoundTimer);
+        swapSoundTimer = null;
       }
       if (friendAnswerRevealTimer) {
         clearTimeout(friendAnswerRevealTimer);
@@ -1878,14 +1884,36 @@
       }, 7000);
     });
 
-    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ فقط واستبدال السؤال ==================== */
+    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ + صوت 19.mp3 لمدة 3 ثوانٍ بدون نافذة ثم السؤال الجديد ==================== */
     document.getElementById("life-swap").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || swapUsed || qIndex < 4) return;
       swapUsed = true;
+      lifelineBusy = true;
+      answerLocked = true;
+      clearRevealTimers();
+
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
-      roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
-      renderCurrentQuestion();
+
+      document.getElementById("q-main-text").textContent = "...";
+      document.getElementById("options-board").innerHTML = "";
+
+      playAudioKey("m19", true);
+
+      if (swapSoundTimer) {
+        clearTimeout(swapSoundTimer);
+        swapSoundTimer = null;
+      }
+
+      swapSoundTimer = setTimeout(() => {
+        swapSoundTimer = null;
+        audioMap.m19.pause();
+        audioMap.m19.currentTime = 0;
+
+        roundQuestions[qIndex] = getReplacementQuestionForCurrentStep();
+        lifelineBusy = false;
+        showQuestionAndOptionsNow();
+      }, 3000);
     });
 
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
