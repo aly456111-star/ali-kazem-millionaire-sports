@@ -51,8 +51,8 @@
     }
 
     .dotted-logo {
-      width: 118px;
-      height: 118px;
+      width: 138px;
+      height: 138px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 28%, #2563eb, #0b1c48 72%, #050b1c);
       border: 4px dotted #e0f2fe;
@@ -62,12 +62,12 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 6px;
+      padding: 8px;
     }
 
     .dotted-logo.game-top-logo {
-      width: 96px;
-      height: 96px;
+      width: 114px;
+      height: 114px;
       border-width: 3px;
       margin: 0 auto;
     }
@@ -76,8 +76,8 @@
       background: #ffffff;
       color: #dc2626;
       font-weight: 900;
-      font-size: 14px;
-      padding: 1px 10px;
+      font-size: 15px;
+      padding: 1px 11px;
       border-radius: 4px;
       line-height: 1.2;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
@@ -85,20 +85,33 @@
     }
 
     .dotted-logo.game-top-logo .logo-pill {
-      font-size: 12px;
-      padding: 1px 7px;
+      font-size: 13px;
+      padding: 1px 8px;
     }
 
     .logo-sub {
       color: #fde047;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 14px;
       text-shadow: 0 2px 5px #000;
       line-height: 1.15;
     }
 
     .dotted-logo.game-top-logo .logo-sub {
+      font-size: 12px;
+    }
+
+    .logo-author {
+      color: #e0f2fe;
+      font-weight: 800;
       font-size: 11px;
+      text-shadow: 0 2px 4px #000;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .dotted-logo.game-top-logo .logo-author {
+      font-size: 9.5px;
     }
 
     /* ==================== الشاشة 1: الافتتاحية ==================== */
@@ -748,6 +761,7 @@
         <div class="dotted-logo">
           <div class="logo-pill">المليونير</div>
           <div class="logo-sub">الرياضية</div>
+          <div class="logo-author">علي كاظم</div>
         </div>
         <div class="splash-welcome">مرحبا بكم في لعبة المليونير الرياضية</div>
       </div>
@@ -810,6 +824,7 @@
         <div class="dotted-logo game-top-logo">
           <div class="logo-pill">المليونير</div>
           <div class="logo-sub">الرياضية</div>
+          <div class="logo-author">علي كاظم</div>
         </div>
 
         <div class="q-hex-box">
@@ -865,7 +880,6 @@
 
     const SAFE_STEPS = new Set([5, 10, 15]);
 
-    /* ==================== بنك 500 سؤال كرة قدم فقط ==================== */
     const CORE_FOOTBALL_QUESTIONS = [
       { q: "كم عدد لاعبي فريق كرة القدم الأساسيين داخل الملعب؟", opts: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], ans: 0 },
       { q: "كم مدة شوط المباراة الأصلي في كرة القدم؟", opts: ["45 دقيقة", "30 دقيقة", "60 دقيقة", "50 دقيقة"], ans: 0 },
@@ -1099,7 +1113,6 @@
       { q: "من هو أول لاعب فاز بجائزة بوشكاش عام 2009؟", opts: ["كريستيانو رونالدو", "نيمار", "حميد ألتينتوب", "ميروسلاف ستوتش"], ans: 0 }
     ];
 
-    /* توليد 500 سؤال كرة قدم فريدة بالكامل (أولاً من الأسئلة الأساسية ثم توليد أسئلة كرة قدم إضافية متميزة بدون تكرار) */
     function build500FootballQuestions() {
       const bank = [];
       const seenTexts = new Set();
@@ -1336,7 +1349,6 @@
 
     const QUESTIONS_BANK = build500FootballQuestions();
 
-    /* ==================== نظام الموسيقى والمؤثرات (2.mp3 إلى 20.mp3) ==================== */
     let soundEnabled = true;
     let activeAudioKey = null;
 
@@ -1442,7 +1454,6 @@
     let callTimerInterval = null;
     let swapUsed = false;
 
-    /* ==================== إدارة 500 سؤال كرة قدم بدون تكرار حتى إكمال جميع الـ 500 (محفوظة في localStorage) ==================== */
     const STORAGE_USED_500_KEY = "ali_kazem_used_football_500_v1";
 
     function loadUsed500Set() {
@@ -1879,7 +1890,6 @@
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
     });
 
-    /* ==================== حذف إجابتين 50:50 -> صوت 12.mp3 لمدة 5 ثوانٍ ثم حذف الخيارين ==================== */
     document.getElementById("life-5050").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-5050");
@@ -1903,7 +1913,6 @@
       }, 5000);
     });
 
-    /* ==================== الاتصال بصديق -> 11.mp3 (19 ثانية) ثم 14-17.mp3 (4 ثوانٍ) وعداد 30 ثانية ==================== */
     document.getElementById("life-phone").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-phone");
@@ -1973,7 +1982,6 @@
       }, 19000);
     });
 
-    /* ==================== تصويت الجمهور -> صوت 13.mp3 لمدة 7 ثوانٍ بدون نافذة انتظار ثم إظهار مربع جواب الجمهور ==================== */
     document.getElementById("life-audience").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       const btn = document.getElementById("life-audience");
@@ -2025,7 +2033,6 @@
       }, 7000);
     });
 
-    /* ==================== تغيير السؤال لمرة واحدة (🔄) -> علامة ✕ + صوت 19.mp3 لمدة 3 ثوانٍ بدون نافذة ثم السؤال الجديد ==================== */
     document.getElementById("life-swap").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || swapUsed || qIndex < 4) return;
       swapUsed = true;
