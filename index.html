@@ -1542,6 +1542,50 @@
       m20: buildAudio("20.mp3", false)
     };
 
+    /* ==================== أصوات أرقام الأسئلة (السؤال 1 -> 23.mp3 ... السؤال 15 -> 37.mp3) ==================== */
+    const questionNumberAudioMap = {};
+    for (let i = 0; i < 15; i++) {
+      const fileNum = 23 + i;
+      questionNumberAudioMap[i] = buildAudio(`${fileNum}.mp3`, false);
+    }
+
+    let activeQuestionNumberIndex = null;
+
+    function stopAllQuestionNumberVoices() {
+      Object.values(questionNumberAudioMap).forEach(audio => {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (_) {}
+      });
+      activeQuestionNumberIndex = null;
+    }
+
+    function playQuestionNumberVoice(index) {
+      stopAllQuestionNumberVoices();
+      const audio = questionNumberAudioMap[index];
+      if (!audio || !soundEnabled) return;
+
+      activeQuestionNumberIndex = index;
+      try {
+        audio.currentTime = 0;
+        const promise = audio.play();
+        if (promise && typeof promise.catch === "function") {
+          promise.catch(() => {
+            const retryOnInteract = () => {
+              document.removeEventListener("pointerdown", retryOnInteract);
+              document.removeEventListener("keydown", retryOnInteract);
+              if (soundEnabled && activeQuestionNumberIndex === index && audio.paused) {
+                audio.play().catch(() => {});
+              }
+            };
+            document.addEventListener("pointerdown", retryOnInteract, { once: true });
+            document.addEventListener("keydown", retryOnInteract, { once: true });
+          });
+        }
+      } catch (_) {}
+    }
+
     function stopOtherMusic(exceptKey) {
       Object.entries(audioMap).forEach(([key, audio]) => {
         if (key !== exceptKey) {
@@ -1553,6 +1597,7 @@
 
     function stopAllMusic() {
       stopOtherMusic(null);
+      stopAllQuestionNumberVoices();
     }
 
     function playAudioKey(key, forceRestart = false) {
@@ -1587,6 +1632,15 @@
         initAdMobOnce();
         if (soundEnabled && activeAudioKey && audioMap[activeAudioKey] && audioMap[activeAudioKey].paused) {
           audioMap[activeAudioKey].play().catch(() => {});
+        }
+        if (
+          soundEnabled &&
+          activeQuestionNumberIndex !== null &&
+          questionNumberAudioMap[activeQuestionNumberIndex] &&
+          questionNumberAudioMap[activeQuestionNumberIndex].paused &&
+          questionNumberAudioMap[activeQuestionNumberIndex].currentTime === 0
+        ) {
+          questionNumberAudioMap[activeQuestionNumberIndex].play().catch(() => {});
         }
       };
       document.addEventListener("touchstart", unlock, { passive: true });
@@ -1724,6 +1778,9 @@
     }
 
     function showScreen(id) {
+      if (id !== "screen-game") {
+        stopAllQuestionNumberVoices();
+      }
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
 
@@ -1790,6 +1847,7 @@
       clearRevealTimers();
       answerLocked = false;
       playCurrentQuestionMusic();
+      playQuestionNumberVoice(qIndex);
 
       const curQ = roundQuestions[qIndex];
       document.getElementById("q-main-text").textContent = curQ.q;
@@ -1819,6 +1877,7 @@
 
     function renderCurrentQuestion() {
       clearRevealTimers();
+      stopAllQuestionNumberVoices();
       if (swapIntroTimer) {
         clearTimeout(swapIntroTimer);
         swapIntroTimer = null;
@@ -1907,6 +1966,7 @@
     function pickOption(chosen, btn) {
       if (answerLocked || lifelineBusy) return;
       answerLocked = true;
+      stopAllQuestionNumberVoices();
 
       const allBtns = [...document.querySelectorAll(".opt-btn")];
       allBtns.forEach(b => (b.style.pointerEvents = "none"));
@@ -2061,6 +2121,7 @@
     document.getElementById("btn-withdraw-game").addEventListener("click", () => {
       if (answerLocked || lifelineBusy) return;
       clearRevealTimers();
+      stopAllQuestionNumberVoices();
       const won = qIndex > 0 ? PRIZES_15[qIndex - 1] : 0;
       playAudioKey("m2", false);
       openResultSummary("انسحاب من المسابقة", won, "انسحاب برصيد محفوظ", () => showScreen("screen-home"));
@@ -2215,6 +2276,7 @@
       lifelineBusy = true;
       answerLocked = true;
       clearRevealTimers();
+      stopAllQuestionNumberVoices();
 
       const btn = document.getElementById("life-swap");
       markLifelineUsed(btn);
@@ -2246,6 +2308,7 @@
       const skipBtn = document.getElementById("btn-ad-skip");
       answerLocked = true;
       skipBtn.disabled = true;
+      stopAllQuestionNumberVoices();
 
       runAdMobInterstitial({
         onShownAndClosed: () => {
