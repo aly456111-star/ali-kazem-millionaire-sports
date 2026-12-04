@@ -2391,6 +2391,59 @@
         }
       });
     });
+
+    /* ==================== فحص النسخة وإشعار التحديث من المتجر ==================== */
+    const CURRENT_APP_VERSION = 1; // غيّرها إلى 2 عند إصدار النسخة الثانية، 3 للثالثة...
+    const VERSION_CHECK_URL = "https://alikazem2077-dev.github.io/ali-store/version.json";
+    let versionUpdateChecked = false;
+
+    async function checkVersionNotification() {
+      if (versionUpdateChecked || !isOnlineNow()) return;
+      versionUpdateChecked = true;
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+
+        const response = await fetch(`${VERSION_CHECK_URL}?v=${Date.now()}`, {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) return;
+        const info = await response.json();
+
+        const latestVersion = Number(info.latestVersion);
+        const updateUrl = String(info.updateUrl || "https://alikazem2077-dev.github.io/ali-store/").trim();
+
+        // يظهر فقط لمن نسخته أقل من latestVersion؛ ولا يظهر لمن حدّث إلى أحدث نسخة
+        if (!Number.isNaN(latestVersion) && latestVersion > CURRENT_APP_VERSION && updateUrl) {
+          const title = info.title || "يوجد تحديث جديد للتطبيق";
+          const message = info.message || "تتوفر نسخة أحدث على متجر علي كاظم. اضغط على تحديث لتحميلها.";
+          const forceUpdate = Boolean(info.forceUpdate);
+
+          if (typeof openDialog === "function") {
+            const btns = [
+              {
+                label: "تحديث",
+                cb: () => {
+                  window.open(updateUrl, "_blank", "noopener");
+                }
+              }
+            ];
+            if (!forceUpdate) {
+              btns.push({ label: "لاحقاً", cb: null });
+            }
+            openDialog(title, `<div>${message}</div>`, btns);
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(checkVersionNotification, 1000);
+    });
   </script>
 </body>
 </html>
