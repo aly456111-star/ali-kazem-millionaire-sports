@@ -50,7 +50,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Apply Custom App Icon (77.png) and Landscape Fullscreen
+      - name: Apply Custom App Icon, AdMob App ID, and Landscape Fullscreen
         run: |
           mkdir -p scripts
           cat << 'PYEOF' > scripts/configure_android.py
@@ -58,6 +58,8 @@ jobs:
           import os
           import re
           import shutil
+
+          ADMOB_APP_ID = "ca-app-pub-9192841747895869~2147490379"
 
           icon_source = "77.png" if os.path.exists("77.png") else ("1.png" if os.path.exists("1.png") else None)
           res_root = "android/app/src/main/res"
@@ -117,6 +119,22 @@ jobs:
                   'android:launchMode="singleTask"\n            android:screenOrientation="landscape"',
                   1
               )
+
+          meta_tag = f'        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="{ADMOB_APP_ID}" />'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in manifest:
+              manifest = re.sub(
+                  r'(<application\b[^>]*>)',
+                  r'\1\n' + meta_tag,
+                  manifest,
+                  count=1
+              )
+          else:
+              manifest = re.sub(
+                  r'(android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"\s+android:value=")[^"]*(")',
+                  r'\g<1>' + ADMOB_APP_ID + r'\g<2>',
+                  manifest
+              )
+
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(manifest)
 
@@ -125,6 +143,7 @@ jobs:
             public void onCreate(android.os.Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               hideBarsNow();
+              com.google.android.gms.ads.MobileAds.initialize(this, initializationStatus -> {});
             }
 
             @Override
