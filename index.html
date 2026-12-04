@@ -579,6 +579,11 @@
       cursor: pointer;
     }
 
+    .ad-skip-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .ladder-box {
       flex: 1;
       overflow: hidden;
@@ -1360,6 +1365,13 @@
     let admobReady = false;
     let interstitialPrepared = false;
 
+    function isOnlineNow() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return false;
+      }
+      return true;
+    }
+
     function getAdMobPlugin() {
       return window.Capacitor &&
         window.Capacitor.Plugins &&
@@ -1368,7 +1380,10 @@
 
     function prepareNextInterstitial() {
       const capAdMob = getAdMobPlugin();
-      if (!capAdMob || typeof capAdMob.prepareInterstitial !== "function") return;
+      if (!capAdMob || typeof capAdMob.prepareInterstitial !== "function" || !isOnlineNow()) {
+        interstitialPrepared = false;
+        return;
+      }
       interstitialPrepared = false;
       capAdMob.prepareInterstitial({
         adId: ADMOB_CONFIG.interstitialAdUnitId,
@@ -1384,19 +1399,23 @@
 
     function initAdMobOnce() {
       const capAdMob = getAdMobPlugin();
-      if (!capAdMob || admobReady) return;
-      admobReady = true;
-      if (typeof capAdMob.initialize === "function") {
-        capAdMob.initialize({
-          initializeForTesting: false
-        })
-          .then(() => {
-            prepareNextInterstitial();
+      if (!capAdMob) return;
+      if (!admobReady) {
+        admobReady = true;
+        if (typeof capAdMob.initialize === "function") {
+          capAdMob.initialize({
+            initializeForTesting: false
           })
-          .catch(() => {
-            prepareNextInterstitial();
-          });
-      } else {
+            .then(() => {
+              prepareNextInterstitial();
+            })
+            .catch(() => {
+              prepareNextInterstitial();
+            });
+          return;
+        }
+      }
+      if (!interstitialPrepared) {
         prepareNextInterstitial();
       }
     }
@@ -1406,39 +1425,66 @@
       setTimeout(initAdMobOnce, 1200);
     });
 
-    function showInterstitialAd(onDone) {
+    function runAdMobInterstitial(options = {}) {
+      const { onShownAndClosed, onUnavailable } = options;
+
+      const handleUnavailable = () => {
+        adShowing = false;
+        if (onUnavailable) {
+          onUnavailable();
+        } else if (onShownAndClosed) {
+          onShownAndClosed();
+        }
+      };
+
       if (adShowing) {
-        if (onDone) onDone();
+        handleUnavailable();
+        return;
+      }
+
+      if (!isOnlineNow()) {
+        handleUnavailable();
         return;
       }
 
       const capAdMob = getAdMobPlugin();
       if (!capAdMob || typeof capAdMob.showInterstitial !== "function") {
-        if (onDone) onDone();
+        handleUnavailable();
         return;
       }
 
       adShowing = true;
-      let finished = false;
-      const finishOnce = () => {
-        if (finished) return;
-        finished = true;
+      let settled = false;
+
+      const finishSuccess = () => {
+        if (settled) return;
+        settled = true;
         adShowing = false;
         prepareNextInterstitial();
-        if (onDone) onDone();
+        if (onShownAndClosed) onShownAndClosed();
       };
 
-      const safetyTimer = setTimeout(finishOnce, 3500);
+      const finishFailure = () => {
+        if (settled) return;
+        settled = true;
+        adShowing = false;
+        interstitialPrepared = false;
+        handleUnavailable();
+      };
+
+      const safetyTimer = setTimeout(() => {
+        finishFailure();
+      }, 6000);
 
       const triggerShow = () => {
         capAdMob.showInterstitial()
           .then(() => {
             clearTimeout(safetyTimer);
-            finishOnce();
+            finishSuccess();
           })
           .catch(() => {
             clearTimeout(safetyTimer);
-            finishOnce();
+            finishFailure();
           });
       };
 
@@ -1455,11 +1501,11 @@
           })
           .catch(() => {
             clearTimeout(safetyTimer);
-            finishOnce();
+            finishFailure();
           });
       } else {
         clearTimeout(safetyTimer);
-        finishOnce();
+        finishFailure();
       }
     }
 
@@ -1931,7 +1977,10 @@
 
           setTimeout(() => {
             if (sessionLossCount >= 3) {
-              showInterstitialAd(afterLossSummary);
+              runAdMobInterstitial({
+                onShownAndClosed: afterLossSummary,
+                onUnavailable: afterLossSummary
+              });
             } else {
               afterLossSummary();
             }
@@ -2193,16 +2242,26 @@
 
     document.getElementById("btn-ad-skip").addEventListener("click", () => {
       if (answerLocked || lifelineBusy || adShowing) return;
-      answerLocked = true;
-      clearRevealTimers();
 
-      showInterstitialAd(() => {
-        answerLocked = false;
-        if (qIndex + 1 >= 15) {
-          showScreen("screen-home");
-        } else {
-          qIndex++;
-          renderCurrentQuestion();
+      const skipBtn = document.getElementById("btn-ad-skip");
+      answerLocked = true;
+      skipBtn.disabled = true;
+
+      runAdMobInterstitial({
+        onShownAndClosed: () => {
+          skipBtn.disabled = false;
+          answerLocked = false;
+          clearRevealTimers();
+          if (qIndex + 1 >= 15) {
+            showScreen("screen-home");
+          } else {
+            qIndex++;
+            renderCurrentQuestion();
+          }
+        },
+        onUnavailable: () => {
+          skipBtn.disabled = false;
+          answerLocked = false;
         }
       });
     });
